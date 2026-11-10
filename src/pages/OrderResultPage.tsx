@@ -155,6 +155,16 @@ export const OrderResultPage: React.FC = () => {
           
           {/* Success Banner */}
           <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#BBF7D0] shadow-sm text-center space-y-4">
+            <div className="flex justify-center pb-1">
+              <Link to="/" aria-label="Novatic Furniture">
+                <img
+                  src="/assets/aistudio/novatic-logo-trimmed.png"
+                  alt="Novatic Furniture"
+                  className="h-10 sm:h-12 w-auto object-contain"
+                />
+              </Link>
+            </div>
+
             <div className="w-16 h-16 mx-auto rounded-3xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shadow-xs">
               <CheckCircle2 className="w-8 h-8" />
             </div>

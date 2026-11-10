@@ -283,18 +283,27 @@ export const CheckoutPage: React.FC = () => {
         <span className="font-semibold text-[#2D2A26]">Secure Checkout</span>
       </nav>
 
-      {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E7E2D8] gap-2">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#22201D] font-serif">
-            Secure In-App Checkout
-          </h1>
-          <p className="text-xs sm:text-sm text-[#78716C] mt-1">
-            Official WooCommerce Store API &bull; Powered by PhonePe UPI &amp; Cards
-          </p>
+      {/* Page Title & Official Brand Trust */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E7E2D8] gap-4">
+        <div className="flex items-center gap-4">
+          <Link to="/" className="shrink-0" aria-label="Novatic Furniture">
+            <img
+              src="/assets/aistudio/novatic-logo-trimmed.png"
+              alt="Novatic Furniture"
+              className="h-10 sm:h-12 w-auto object-contain"
+            />
+          </Link>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#22201D] font-serif">
+              Secure Direct Checkout
+            </h1>
+            <p className="text-xs text-[#78716C]">
+              Official Store &bull; Powered by PhonePe UPI &amp; Cards &bull; Pan-India Delivery
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#16A34A] bg-[#DCFCE7] px-3 py-1.5 rounded-full w-fit">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#16A34A] bg-[#DCFCE7] px-3.5 py-1.5 rounded-full w-fit">
           <Lock className="w-3.5 h-3.5" />
           <span>256-Bit SSL Encrypted</span>
         </div>

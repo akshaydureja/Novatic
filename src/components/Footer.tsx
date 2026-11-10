@@ -16,13 +16,16 @@ export const Footer: React.FC<FooterProps> = ({ categories = [] }) => {
           
           {/* Brand info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#C85A17] flex items-center justify-center text-white font-bold">
-                <Layers className="w-5 h-5" />
-              </div>
-              <span className="font-extrabold text-2xl font-serif text-white tracking-tight">
-                NOVATIC
-              </span>
+            <Link
+              to="/"
+              className="inline-block bg-white p-2.5 rounded-2xl shadow-sm hover:opacity-95 transition-opacity"
+              aria-label="Novatic Furniture - Organised Home is Sweet Home"
+            >
+              <img
+                src="/assets/aistudio/novatic-logo-trimmed.png"
+                alt="Novatic Furniture"
+                className="h-11 w-auto object-contain"
+              />
             </Link>
             <p className="text-sm text-[#A8A29E] leading-relaxed max-w-sm">
               Novatic Furniture is your trusted Indian online store for high-utility, affordable storage furniture, heavy-duty organizer racks, modular wardrobes, and home space-saving innovations.

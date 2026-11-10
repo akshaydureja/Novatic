@@ -1,4 +1,7 @@
+process.env.DISABLE_HMR = 'true';
+
 import express, { Request, Response } from 'express';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -151,6 +154,7 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
 
 async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
+  const httpServer = http.createServer(app);
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');
@@ -163,15 +167,15 @@ async function startServer() {
     const vite = await createServer({
       server: {
         middlewareMode: true,
-        hmr: process.env.DISABLE_HMR !== 'true',
-        watch: process.env.DISABLE_HMR === 'true' ? null : {},
+        ws: { server: httpServer },
+        hmr: { server: httpServer },
       },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Novatic Furniture store server listening on port ${PORT}`);
   });
 }

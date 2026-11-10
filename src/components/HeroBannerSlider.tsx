@@ -188,6 +188,10 @@ export const HeroBannerSlider: React.FC<HeroBannerSliderProps> = ({
               
               {/* Badge & Rating Strip */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-[#E7E2D8] text-[#2D2A26] shadow-2xs">
+                  <img src="/assets/aistudio/novatic-emblem.png" alt="Novatic" className="w-3.5 h-3.5 object-contain" />
+                  <span>Novatic Original</span>
+                </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#C85A17] text-white shadow-xs">
                   <Sparkles className="w-3 h-3 text-[#FDE047]" />
                   <span>{currentItem.badge}</span>

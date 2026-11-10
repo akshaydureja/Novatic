@@ -8,7 +8,23 @@
     <meta property="og:title" content="Novatic Furniture | Affordable Storage Furniture &amp; Organization Solutions" />
     <meta property="og:description" content="Affordable Storage Furniture &amp; Organization Solutions with delivery across India." />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/novatic-emblem.png" />
+    <script>
+      // Runtime constraint: HMR is disabled in AI Studio; ignore WebSocket connection errors
+      window.addEventListener('unhandledrejection', function(event) {
+        var r = event && (event.reason || event);
+        var msg = String((r && (r.message || r.stack || r)) || '');
+        if (msg.includes('WebSocket') || msg.includes('@vite/client') || msg.includes('vite-hmr')) {
+          event.preventDefault();
+        }
+      });
+      window.addEventListener('error', function(event) {
+        var msg = String((event && (event.message || event.filename)) || '');
+        if (msg.includes('WebSocket') || msg.includes('@vite/client') || msg.includes('vite-hmr')) {
+          event.preventDefault();
+        }
+      });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">

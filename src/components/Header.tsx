@@ -137,15 +137,14 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
 
               <Link
                 to="/"
-                className="group flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A17] rounded-xl p-1"
-                aria-label="Novatic Furniture Home"
+                className="group flex items-center whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A17] rounded-xl py-1 px-1.5"
+                aria-label="Novatic Furniture - Organised Home is Sweet Home"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#C85A17] flex items-center justify-center text-white shadow-sm shadow-[#C85A17]/25 group-hover:scale-105 transition-transform">
-                  <Layers className="w-5 h-5" />
-                </div>
-                <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-[#242424] font-serif">
-                  NOVATIC
-                </span>
+                <img
+                  src="/assets/aistudio/novatic-logo-trimmed.png"
+                  alt="Novatic Furniture"
+                  className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-102"
+                />
               </Link>
             </div>
 
@@ -382,12 +381,17 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
           <div className="fixed inset-y-0 left-0 w-4/5 max-w-sm bg-[#FAF9F6] shadow-2xl p-6 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-200">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#E7E2D8]">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#C85A17] flex items-center justify-center text-white">
-                    <Layers className="w-4 h-4" />
-                  </div>
-                  <span className="font-extrabold text-xl font-serif text-[#2D2A26]">NOVATIC</span>
-                </div>
+                <Link
+                  to="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center"
+                >
+                  <img
+                    src="/assets/aistudio/novatic-logo-trimmed.png"
+                    alt="Novatic Furniture"
+                    className="h-9 w-auto object-contain"
+                  />
+                </Link>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
                   className="p-2 text-[#78716C] hover:text-[#2D2A26] min-h-[44px] min-w-[44px] flex items-center justify-center"

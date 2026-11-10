@@ -244,9 +244,12 @@ export const QuickViewModal: React.FC = () => {
         
         {/* Header bar with close button */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#F0EDE6] bg-[#FAF9F6]">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#78716C]">
-            Quick Product Preview
-          </span>
+          <div className="flex items-center gap-2">
+            <img src="/assets/aistudio/novatic-emblem.png" alt="Novatic" className="w-4 h-4 object-contain" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#78716C]">
+              Quick Product Preview
+            </span>
+          </div>
           <button
             type="button"
             onClick={closeQuickView}

@@ -5,6 +5,12 @@ export const TrustStrip: React.FC = () => {
   return (
     <section className="bg-white border-y border-[#E7E2D8] py-8 sm:py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center gap-2.5 mb-6 pb-4 border-b border-[#F0EDE6] text-xs font-bold text-[#57534E] flex-wrap text-center">
+          <img src="/assets/aistudio/novatic-emblem.png" alt="Novatic" className="w-4 h-4 object-contain inline-block" />
+          <span className="uppercase tracking-widest text-[#2D2A26]">Novatic Furniture Promise</span>
+          <span className="text-[#C85A17] hidden sm:inline">&bull;</span>
+          <span className="italic text-[#78716C] font-normal">&quot;Organised Home is Sweet Home&quot;</span>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           
           <div className="flex items-start gap-3.5">

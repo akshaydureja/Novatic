@@ -18,6 +18,7 @@ import { Product, ProductCategory } from '../types';
 import { getProducts, getCategories } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { HeroBannerSlider } from '../components/HeroBannerSlider';
+import { HomeTopSpotlight } from '../components/HomeTopSpotlight';
 import { TrustStrip } from '../components/TrustStrip';
 import { SeoHelmet } from '../components/SeoHelmet';
 import { decodeHtml, formatPrice, getDiscountPercentage } from '../utils/formatters';
@@ -182,7 +183,10 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
         description="Shop heavy-duty multipurpose racks, kitchen organizers, collapsible wardrobes, bookshelves, and shoe racks. High-utility storage with free pan-India delivery."
       />
 
-      {/* 1. INTERACTIVE HERO PRODUCTS SLIDER: Dynamic dotted carousel banner */}
+      {/* 1. TOP SPOTLIGHT & SHOPPABLE STORIES BAR: Stops the customer immediately upon arrival */}
+      <HomeTopSpotlight />
+
+      {/* 2. INTERACTIVE HERO PRODUCTS SLIDER: Dynamic dotted carousel banner */}
       <HeroBannerSlider products={allProducts} onQuickView={openQuickView} />
 
       {/* Trust & Guarantee Strip */}

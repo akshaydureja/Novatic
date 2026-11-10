@@ -40,15 +40,17 @@ export const CartDrawer: React.FC = () => {
         <div className="w-screen max-w-md bg-[#FAF9F6] shadow-2xl flex flex-col justify-between border-l border-[#E7E2D8] animate-in slide-in-from-right duration-200">
           
           {/* Header */}
-          <div className="px-6 py-5 bg-white border-b border-[#E7E2D8] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#FAF0E6] text-[#C85A17] flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5" />
-              </div>
+          <div className="px-6 py-4 bg-white border-b border-[#E7E2D8] flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/aistudio/novatic-emblem.png"
+                alt="Novatic"
+                className="w-8 h-8 object-contain"
+              />
               <div>
-                <h3 className="text-base font-bold text-[#2D2A26]">Shopping Cart</h3>
+                <h3 className="text-base font-bold text-[#2D2A26] leading-tight">Shopping Cart</h3>
                 <p className="text-xs text-[#78716C]">
-                  {items.length} {items.length === 1 ? 'item' : 'items'} in your cart
+                  {items.length} {items.length === 1 ? 'item' : 'items'} &bull; Novatic Direct
                 </p>
               </div>
             </div>
