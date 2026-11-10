@@ -1,0 +1,8 @@
+{
+  "name": "Novatic Furniture",
+  "description": "Affordable Storage Furniture & Organization Solutions with delivery across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
