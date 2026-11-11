@@ -28,7 +28,6 @@ import {
   stripHtml,
   formatPrice,
   getDiscountPercentage,
-  getColorSwatch,
 } from '../utils/formatters';
 
 export const ProductDetailPage: React.FC = () => {
@@ -244,8 +243,6 @@ export const ProductDetailPage: React.FC = () => {
     ? (variationDetails[matchedVariation.id]?.is_in_stock ?? product.is_in_stock)
     : product.is_in_stock;
 
-  const selectedColorName =
-    selectedAttributes['pa_color'] || selectedAttributes['color'] || '';
 
   const handleAddToCart = async (goToCheckout = false) => {
     setAddError(null);
@@ -489,8 +486,6 @@ export const ProductDetailPage: React.FC = () => {
             <div className="space-y-4 pt-2 border-t border-[#E7E2D8]">
               {product.attributes.map((attr, attrIdx) => {
                 const attrKey = attr.taxonomy || attr.name.toLowerCase();
-                const isColorAttr =
-                  attrKey === 'pa_color' || attrKey === 'color' || attr.name.toLowerCase() === 'color';
 
                 // Filter out invalid size terms if needed
                 const terms = attr.terms?.filter(
@@ -522,62 +517,29 @@ export const ProductDetailPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Color Swatches */}
-                    {isColorAttr ? (
-                      <div className="flex flex-wrap gap-2.5">
-                        {terms.map((t, tIdx) => {
-                          const isSelected =
-                            currentSelectedVal?.toLowerCase() === t.slug.toLowerCase() ||
-                            currentSelectedVal?.toLowerCase() === t.name.toLowerCase();
-                          const swatch = getColorSwatch(t.slug || t.name);
+                    {/* Variation Pill Buttons */}
+                    <div className="flex flex-wrap gap-2">
+                      {terms.map((t, tIdx) => {
+                        const isSelected =
+                          currentSelectedVal?.toLowerCase() === t.slug.toLowerCase() ||
+                          currentSelectedVal?.toLowerCase() === t.name.toLowerCase();
 
-                          return (
-                            <button
-                              key={`${t.id || t.slug || t.name}-${tIdx}`}
-                              type="button"
-                              onClick={() => handleAttributeSelect(attrKey, t.slug || t.name)}
-                              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                                isSelected
-                                  ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold shadow-sm'
-                                  : 'border-[#E7E2D8] bg-white text-[#44403C] hover:bg-[#FAF9F6]'
-                              }`}
-                            >
-                              <span
-                                className={`w-4 h-4 rounded-full inline-block ${
-                                  swatch.border ? 'border border-[#CBD5E1]' : ''
-                                }`}
-                                style={{ backgroundColor: swatch.hex }}
-                              />
-                              <span>{decodeHtml(t.name)}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      /* Size / Variation Pill Buttons */
-                      <div className="flex flex-wrap gap-2">
-                        {terms.map((t, tIdx) => {
-                          const isSelected =
-                            currentSelectedVal?.toLowerCase() === t.slug.toLowerCase() ||
-                            currentSelectedVal?.toLowerCase() === t.name.toLowerCase();
-
-                          return (
-                            <button
-                              key={`${t.id || t.slug || t.name}-${tIdx}`}
-                              type="button"
-                              onClick={() => handleAttributeSelect(attrKey, t.slug || t.name)}
-                              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                                isSelected
-                                  ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold'
-                                  : 'border-[#E7E2D8] bg-white text-[#44403C] hover:bg-[#FAF9F6]'
-                              }`}
-                            >
-                              {decodeHtml(t.name)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                        return (
+                          <button
+                            key={`${t.id || t.slug || t.name}-${tIdx}`}
+                            type="button"
+                            onClick={() => handleAttributeSelect(attrKey, t.slug || t.name)}
+                            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                              isSelected
+                                ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold shadow-xs'
+                                : 'border-[#E7E2D8] bg-white text-[#44403C] hover:bg-[#FAF9F6]'
+                            }`}
+                          >
+                            {decodeHtml(t.name)}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 );
               })}
@@ -659,7 +621,7 @@ export const ProductDetailPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <span>Buy Now with PhonePe</span>
+                  <span>Buy Now</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}

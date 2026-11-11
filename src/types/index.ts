@@ -96,7 +96,6 @@ export interface ProductFilters {
   search?: string;
   orderby?: 'date' | 'price' | 'popularity' | 'title';
   order?: 'asc' | 'desc';
-  color?: string;
 }
 
 // ----------------------------------------------------

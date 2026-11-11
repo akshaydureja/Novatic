@@ -14,20 +14,11 @@ import { Product, ProductCategory } from '../types';
 import { getProducts } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { SeoHelmet } from '../components/SeoHelmet';
-import { decodeHtml, getColorSwatch } from '../utils/formatters';
+import { decodeHtml } from '../utils/formatters';
 
 interface ShopPageProps {
   categories: ProductCategory[];
 }
-
-const AVAILABLE_COLORS = [
-  { name: 'Black', slug: 'black' },
-  { name: 'White', slug: 'white' },
-  { name: 'Gray', slug: 'gray' },
-  { name: 'Green', slug: 'green' },
-  { name: 'Blue', slug: 'blue' },
-  { name: 'Pink', slug: 'pink' },
-];
 
 export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,7 +28,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
   const currentSearch = searchParams.get('search') || '';
   const currentOrderBy = searchParams.get('orderby') || 'date';
   const currentOrder = searchParams.get('order') || 'desc';
-  const currentColor = searchParams.get('color') || '';
 
   // Local state
   const [products, setProducts] = useState<Product[]>([]);
@@ -73,7 +63,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
           search: currentSearch || undefined,
           orderby: (currentOrderBy as 'date' | 'price') || 'date',
           order: (currentOrder as 'asc' | 'desc') || 'desc',
-          color: currentColor || undefined,
         });
 
         if (append) {
@@ -97,7 +86,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
         setLoadingMore(false);
       }
     },
-    [currentCategory, currentSearch, currentOrderBy, currentOrder, currentColor]
+    [currentCategory, currentSearch, currentOrderBy, currentOrder]
   );
 
   useEffect(() => {
@@ -121,14 +110,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
     updateQuery({
       category: catId !== null ? String(catId) : null,
     });
-  };
-
-  const handleColorToggle = (colorSlug: string) => {
-    if (currentColor === colorSlug) {
-      updateQuery({ color: null });
-    } else {
-      updateQuery({ color: colorSlug });
-    }
   };
 
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -167,8 +148,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
       ? 'price_desc'
       : 'date_desc';
 
-  const hasActiveFilters =
-    Boolean(currentCategory) || Boolean(currentSearch) || Boolean(currentColor);
+  const hasActiveFilters = Boolean(currentCategory) || Boolean(currentSearch);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
@@ -290,50 +270,12 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
             </button>
           );
         })}
-      </div>
 
-      {/* Color Swatch Filter Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-[#ECE7DE] shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center flex-wrap gap-2 sm:gap-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#78716C] mr-1">
-            Color:
-          </span>
-
-          {AVAILABLE_COLORS.map((col) => {
-            const isSelected = currentColor.toLowerCase() === col.slug;
-            const swatch = getColorSwatch(col.slug);
-
-            return (
-              <button
-                key={col.slug}
-                type="button"
-                onClick={() => handleColorToggle(col.slug)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
-                  isSelected
-                    ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/20 font-bold'
-                    : 'border-[#E7E2D8] bg-[#FAF9F6] text-[#44403C] hover:bg-white'
-                }`}
-                title={`Filter by ${col.name}`}
-              >
-                <span
-                  className={`w-3.5 h-3.5 rounded-full inline-block flex-shrink-0 ${
-                    swatch.border ? 'border border-[#CBD5E1]' : ''
-                  }`}
-                  style={{ backgroundColor: swatch.hex }}
-                />
-                <span>{col.name}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 text-[#C85A17]" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Clear Filters Button */}
         {hasActiveFilters && (
           <button
             type="button"
             onClick={handleClearFilters}
-            className="flex items-center gap-1.5 text-xs font-bold text-[#C85A17] hover:text-[#A3430A] transition-colors py-1 px-2.5 rounded-lg hover:bg-[#FAF0E6]"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-[#FAF0E6] text-[#C85A17] border border-[#C85A17]/30 hover:bg-[#C85A17] hover:text-white shrink-0 ml-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Filters</span>
@@ -468,36 +410,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
                       {c.count !== undefined && (
                         <span className="text-[10px] text-[#A8A29E]">{c.count}</span>
                       )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mobile Color list */}
-              <div className="mt-6 pt-4 border-t border-[#E7E2D8]">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#78716C] mb-3">
-                  Color
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {AVAILABLE_COLORS.map((col) => (
-                    <button
-                      key={col.slug}
-                      type="button"
-                      onClick={() => {
-                        handleColorToggle(col.slug);
-                        setMobileFilterOpen(false);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-2 ${
-                        currentColor.toLowerCase() === col.slug
-                          ? 'border-[#C85A17] bg-[#FAF0E6] text-[#C85A17]'
-                          : 'border-[#E7E2D8]'
-                      }`}
-                    >
-                      <span
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: getColorSwatch(col.slug).hex }}
-                      />
-                      <span>{col.name}</span>
                     </button>
                   ))}
                 </div>

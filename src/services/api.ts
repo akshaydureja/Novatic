@@ -13,22 +13,16 @@ import { decodeHtml } from '../utils/formatters';
 export const STORE_API_BASE = 'https://novaticfurniture.com/wp-json/wc/store/v1';
 
 /**
- * Determine the Store API base URL.
- * When deployed (e.g. on Hostinger, Vercel, Netlify, custom domain), always connect directly
- * to the public WooCommerce Store API (STORE_API_BASE).
- * On local dev server (localhost, 127.0.0.1, run.app), use the /api/wc proxy.
+ * Store API base URL.
+ * Deployed on Hostinger or running locally, all requests route through /api/wc,
+ * which is served by Express locally and proxied via .htaccess & api.php on Hostinger.
+ * If /api/wc ever 404s, storeApiFetch automatically falls back to direct Store API.
  */
 export function getBaseApiUrl(): string {
   if (typeof window === 'undefined') {
     return STORE_API_BASE;
   }
-  const host = window.location.hostname;
-  const isLocalOrDevServer =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host.endsWith('run.app');
-
-  return isLocalOrDevServer ? '/api/wc' : STORE_API_BASE;
+  return '/api/wc';
 }
 
 export const BASE_URL = getBaseApiUrl();
@@ -474,7 +468,6 @@ export async function getProducts(
     search,
     orderby = 'date',
     order = 'desc',
-    color,
   } = filters;
 
   const url = buildApiUrl('/products');
@@ -491,11 +484,6 @@ export async function getProducts(
 
   url.searchParams.set('orderby', orderby);
   url.searchParams.set('order', order);
-
-  if (color && color.trim()) {
-    url.searchParams.set('attributes[0][attribute]', 'pa_color');
-    url.searchParams.set('attributes[0][slug]', color.toLowerCase().trim());
-  }
 
   const cacheKey = `products_${url.search}`;
   const cached = memoryCache.get(cacheKey);

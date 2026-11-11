@@ -186,96 +186,7 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
       {/* 1. TOP SPOTLIGHT & SHOPPABLE STORIES BAR: Stops the customer immediately upon arrival */}
       <HomeTopSpotlight />
 
-      {/* 2. INTERACTIVE HERO PRODUCTS SLIDER: Dynamic dotted carousel banner */}
-      <HeroBannerSlider products={allProducts} onQuickView={openQuickView} />
-
-      {/* Trust & Guarantee Strip */}
-      <TrustStrip />
-
-      {/* 2. SHOP BY CATEGORY: High-impact cards with large photography */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4 pb-4 border-b border-[#E7E2D8]">
-          <div>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#C85A17] uppercase tracking-widest mb-1.5">
-              <span>Smart Furniture Collections</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#22201D] font-serif tracking-tight">
-              Shop by Category
-            </h2>
-            <p className="text-xs sm:text-sm text-[#78716C] mt-1 max-w-xl">
-              Heavy-duty organization solutions engineered for compact Indian apartments and busy homes
-            </p>
-          </div>
-
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#E7E2D8] hover:border-[#C85A17] text-xs font-bold text-[#2D2A26] hover:text-[#C85A17] transition-all shadow-xs self-start sm:self-auto"
-          >
-            <span>Browse Full Catalog</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {/* 4-column (desktop) / 3-column (tablet) / 2-column (mobile) rich category showcase */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {categories.map((cat) => {
-            const meta = CATEGORY_META[cat.id] || {
-              subtitle: 'Storage & home organization',
-              fallbackImage: 'https://novaticfurniture.com/wp-content/uploads/2025/01/Multipurpose-Rack-1.jpg',
-            };
-            const rawImg = cat.image?.src || categoryImages[cat.id];
-            const imgSrc = rawImg || meta.fallbackImage;
-            const title = decodeHtml(cat.name);
-
-            return (
-              <Link
-                key={cat.id}
-                to={`/category/${cat.slug}`}
-                className="group bg-white rounded-3xl border border-[#E7E2D8] hover:border-[#C85A17] hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
-              >
-                {/* Large Product Visual Area with ample height and subtle zoom */}
-                <div className="relative aspect-[4/3] sm:h-52 bg-gradient-to-b from-[#FAF9F6] to-[#F5F2EB] p-4 sm:p-5 flex items-center justify-center overflow-hidden">
-                  {meta.badge && (
-                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-white/90 text-[#C85A17] shadow-xs border border-[#E7E2D8]/80 z-10 backdrop-blur-xs">
-                      {meta.badge}
-                    </span>
-                  )}
-                  <img
-                    src={imgSrc}
-                    alt={title}
-                    loading="lazy"
-                    className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-500 ease-out"
-                  />
-                </div>
-
-                {/* Card Body */}
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-sm sm:text-base font-bold text-[#22201D] group-hover:text-[#C85A17] transition-colors line-clamp-1">
-                      {title}
-                    </h3>
-                    <p className="text-xs text-[#78716C] line-clamp-1 mt-1">
-                      {meta.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 mt-3 border-t border-[#F5F2EB] flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#8C827A]">
-                      {cat.count !== undefined ? `${cat.count} Items` : 'Explore'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-[#C85A17] group-hover:translate-x-1 transition-transform">
-                      <span>Explore</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. SHOPPING-FIRST PRODUCT SHELF: Live tabs with direct Quick-Add and Quick-View */}
+      {/* 2. SHOPPING-FIRST PRODUCT SHELF: Featured Organizers & Deals right below Quick Room Organizers */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E7E2D8] mb-6 gap-4">
           <div>
@@ -367,6 +278,95 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
             <span>Explore All {allProducts.length} Products in Catalog</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
+        </div>
+      </section>
+
+      {/* 3. INTERACTIVE HERO PRODUCTS SLIDER: Dynamic dotted carousel banner */}
+      <HeroBannerSlider products={allProducts} onQuickView={openQuickView} />
+
+      {/* Trust & Guarantee Strip */}
+      <TrustStrip />
+
+      {/* 4. SHOP BY CATEGORY: High-impact cards with large photography */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4 pb-4 border-b border-[#E7E2D8]">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#C85A17] uppercase tracking-widest mb-1.5">
+              <span>Smart Furniture Collections</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#22201D] font-serif tracking-tight">
+              Shop by Category
+            </h2>
+            <p className="text-xs sm:text-sm text-[#78716C] mt-1 max-w-xl">
+              Heavy-duty organization solutions engineered for compact Indian apartments and busy homes
+            </p>
+          </div>
+
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#E7E2D8] hover:border-[#C85A17] text-xs font-bold text-[#2D2A26] hover:text-[#C85A17] transition-all shadow-xs self-start sm:self-auto"
+          >
+            <span>Browse Full Catalog</span>
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {/* 4-column (desktop) / 3-column (tablet) / 2-column (mobile) rich category showcase */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          {categories.map((cat) => {
+            const meta = CATEGORY_META[cat.id] || {
+              subtitle: 'Storage & home organization',
+              fallbackImage: 'https://novaticfurniture.com/wp-content/uploads/2025/01/Multipurpose-Rack-1.jpg',
+            };
+            const rawImg = cat.image?.src || categoryImages[cat.id];
+            const imgSrc = rawImg || meta.fallbackImage;
+            const title = decodeHtml(cat.name);
+
+            return (
+              <Link
+                key={cat.id}
+                to={`/category/${cat.slug}`}
+                className="group bg-white rounded-3xl border border-[#E7E2D8] hover:border-[#C85A17] hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
+              >
+                {/* Large Product Visual Area with ample height and subtle zoom */}
+                <div className="relative aspect-[4/3] sm:h-52 bg-gradient-to-b from-[#FAF9F6] to-[#F5F2EB] p-4 sm:p-5 flex items-center justify-center overflow-hidden">
+                  {meta.badge && (
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-white/90 text-[#C85A17] shadow-xs border border-[#E7E2D8]/80 z-10 backdrop-blur-xs">
+                      {meta.badge}
+                    </span>
+                  )}
+                  <img
+                    src={imgSrc}
+                    alt={title}
+                    loading="lazy"
+                    className="w-full h-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-500 ease-out"
+                  />
+                </div>
+
+                {/* Card Body */}
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[#22201D] group-hover:text-[#C85A17] transition-colors line-clamp-1">
+                      {title}
+                    </h3>
+                    <p className="text-xs text-[#78716C] line-clamp-1 mt-1">
+                      {meta.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 mt-3 border-t border-[#F5F2EB] flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#8C827A]">
+                      {cat.count !== undefined ? `${cat.count} Items` : 'Explore'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-bold text-[#C85A17] group-hover:translate-x-1 transition-transform">
+                      <span>Explore</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

@@ -18,7 +18,6 @@ import {
   stripHtml,
   formatPrice,
   getDiscountPercentage,
-  getColorSwatch,
 } from '../utils/formatters';
 
 export const QuickViewModal: React.FC = () => {
@@ -369,8 +368,6 @@ export const QuickViewModal: React.FC = () => {
               <div className="space-y-3 pt-2 border-t border-[#F0EDE6]">
                 {product.attributes.map((attr, attrIdx) => {
                   const attrKey = attr.taxonomy || attr.name.toLowerCase();
-                  const isColor =
-                    attrKey === 'pa_color' || attrKey === 'color' || attr.name.toLowerCase() === 'color';
                   const terms = attr.terms?.filter(
                     (t) =>
                       !(
@@ -394,35 +391,6 @@ export const QuickViewModal: React.FC = () => {
                         </span>
                       </div>
 
-                      {isColor ? (
-                        <div className="flex flex-wrap gap-2">
-                          {terms.map((t, tIdx) => {
-                            const isSelected =
-                              currentVal?.toLowerCase() === t.slug.toLowerCase() ||
-                              currentVal?.toLowerCase() === t.name.toLowerCase();
-                            const swatch = getColorSwatch(t.slug || t.name);
-
-                            return (
-                              <button
-                                key={`${t.id || t.slug || t.name}-${tIdx}`}
-                                type="button"
-                                onClick={() => handleAttributeSelect(attrKey, t.slug || t.name)}
-                                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${
-                                  isSelected
-                                    ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold'
-                                    : 'border-[#E7E2D8] bg-white text-[#44403C]'
-                                }`}
-                              >
-                                <span
-                                  className="w-3.5 h-3.5 rounded-full inline-block"
-                                  style={{ backgroundColor: swatch.hex }}
-                                />
-                                <span>{decodeHtml(t.name)}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {terms.map((t, tIdx) => {
                             const isSelected =
@@ -434,10 +402,10 @@ export const QuickViewModal: React.FC = () => {
                                 key={`${t.id || t.slug || t.name}-${tIdx}`}
                                 type="button"
                                 onClick={() => handleAttributeSelect(attrKey, t.slug || t.name)}
-                                className={`px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
+                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                                   isSelected
-                                    ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold'
-                                    : 'border-[#E7E2D8] bg-white text-[#44403C]'
+                                    ? 'border-[#C85A17] bg-[#FAF0E6] text-[#A3430A] ring-2 ring-[#C85A17]/25 font-bold shadow-xs'
+                                    : 'border-[#E7E2D8] bg-white text-[#44403C] hover:bg-[#FAF9F6]'
                                 }`}
                               >
                                 {decodeHtml(t.name)}
@@ -445,12 +413,11 @@ export const QuickViewModal: React.FC = () => {
                             );
                           })}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
             {/* Error banner if add to cart fails */}
             {addError && (
