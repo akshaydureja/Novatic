@@ -60,7 +60,8 @@ export const HeroBannerSlider: React.FC<HeroBannerSliderProps> = ({
       regularPriceMinor: '179900',
       imageSrc:
         'https://novaticfurniture.com/wp-content/uploads/2026/09/Plant-Stand-pack-of-2-5.jpg',
-      linkUrl: '/product/8146',
+      linkUrl:
+        '/product/novatic-heavy-duty-metal-plant-stand-with-wheels-rust-proof-square-flower-pot-trolley-with-360-lockable-castors-for-indoor-outdoor-garden-balcony-gamla-stand-black-pack',
       categorySlug: 'plant-stand',
     },
     {
@@ -76,7 +77,8 @@ export const HeroBannerSlider: React.FC<HeroBannerSliderProps> = ({
       regularPriceMinor: '189900',
       imageSrc:
         'https://novaticfurniture.com/wp-content/uploads/2026/09/Storage-Rack-4-tier-8th.jpg',
-      linkUrl: '/product/8093',
+      linkUrl:
+        '/product/novatic-multipurpose-storage-rack-with-wheels-34-tier-rolling-cart-organizer',
       categorySlug: 'kitchen_utility',
     },
     {
@@ -92,7 +94,8 @@ export const HeroBannerSlider: React.FC<HeroBannerSliderProps> = ({
       regularPriceMinor: '269900',
       imageSrc:
         'https://novaticfurniture.com/wp-content/uploads/2026/09/Ladder-2-Step-1.jpg',
-      linkUrl: '/product/8123',
+      linkUrl:
+        '/product/novatic-ladder-for-home-use-wide-anti-slip-step-stool-lightweight-folding-kitchen-ladder-sturdy-household-foot-stool-easy-reach-ladder-white',
       categorySlug: 'racks',
     },
     {
@@ -108,7 +111,8 @@ export const HeroBannerSlider: React.FC<HeroBannerSliderProps> = ({
       regularPriceMinor: '149900',
       imageSrc:
         'https://novaticfurniture.com/wp-content/uploads/2026/09/Sink-Organiser-1.jpg',
-      linkUrl: '/product/8084',
+      linkUrl:
+        '/product/novatic-under-sink-storage-organizer-2-tier-with-sliding-drawer-pull-out-cabinet-organizer',
       categorySlug: 'kitchen_utility',
     },
   ];

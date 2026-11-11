@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Eye, Check, SlidersHorizontal } from 'lucide-react';
 import { Product } from '../types';
-import { decodeHtml, formatPrice, getDiscountPercentage } from '../utils/formatters';
+import { decodeHtml, formatPrice, getDiscountPercentage, getProductUrl } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 
 interface ProductCardProps {
@@ -17,6 +17,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const title = decodeHtml(product.name);
   const mainImage = product.images?.[0]?.src || '/placeholder-furniture.png';
   const categoryName = product.categories?.[0]?.name ? decodeHtml(product.categories[0].name) : '';
+  const productUrl = getProductUrl(product);
 
   const priceFormatted = formatPrice(
     product.prices.price,
@@ -83,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         )}
 
         <Link
-          to={`/product/${product.id}`}
+          to={productUrl}
           className="block w-full h-full relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A17]"
           aria-label={`View details for ${title}`}
         >
@@ -141,7 +142,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
 
           <Link
-            to={`/product/${product.id}`}
+            to={productUrl}
             className="block text-xs sm:text-sm font-semibold text-[#2D2A26] group-hover:text-[#C85A17] transition-colors line-clamp-2 leading-snug focus:outline-none focus-visible:underline"
             title={title}
           >

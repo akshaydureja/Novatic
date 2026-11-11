@@ -110,3 +110,13 @@ export function getColorSwatch(colorNameOrSlug?: string): { hex: string; border:
       return { hex: '#9CA3AF', border: false };
   }
 }
+
+/**
+ * Generates an SEO-friendly canonical URL path for a product
+ */
+export function getProductUrl(product: { id: number | string; slug?: string }): string {
+  if (product.slug && typeof product.slug === 'string' && product.slug.trim()) {
+    return `/product/${product.slug.trim()}`;
+  }
+  return `/product/${product.id}`;
+}

@@ -21,7 +21,7 @@ import { HeroBannerSlider } from '../components/HeroBannerSlider';
 import { HomeTopSpotlight } from '../components/HomeTopSpotlight';
 import { TrustStrip } from '../components/TrustStrip';
 import { SeoHelmet } from '../components/SeoHelmet';
-import { decodeHtml, formatPrice, getDiscountPercentage } from '../utils/formatters';
+import { decodeHtml, formatPrice, getDiscountPercentage, getProductUrl } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 
 const CATEGORY_META: Record<
@@ -454,7 +454,7 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
                       Quick View
                     </button>
                     <Link
-                      to={`/product/${item.id}`}
+                      to={getProductUrl(item)}
                       className="p-2 rounded-xl bg-[#FAF9F6] hover:bg-[#EFECE6] text-[#2D2A26] text-xs font-bold flex items-center justify-center border border-[#ECE7DE]"
                       aria-label="View details"
                     >

@@ -79,7 +79,8 @@ export const HomeTopSpotlight: React.FC = () => {
       badge: 'Heavy Duty',
       badgeColor: 'bg-[#2563EB] text-white',
       imageSrc: 'https://novaticfurniture.com/wp-content/uploads/2026/09/Ladder-2-Step-1.jpg',
-      linkUrl: '/product/8123',
+      linkUrl:
+        '/product/novatic-ladder-for-home-use-wide-anti-slip-step-stool-lightweight-folding-kitchen-ladder-sturdy-household-foot-stool-easy-reach-ladder-white',
     },
     {
       id: 'story-wardrobes',

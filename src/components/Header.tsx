@@ -16,7 +16,7 @@ import {
 import { useCart } from '../context/CartContext';
 import { ProductCategory, Product } from '../types';
 import { getProducts } from '../services/api';
-import { decodeHtml, formatPrice } from '../utils/formatters';
+import { decodeHtml, formatPrice, getProductUrl } from '../utils/formatters';
 
 interface HeaderProps {
   categories?: ProductCategory[];
@@ -80,10 +80,10 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
     }
   };
 
-  const handleSelectProduct = (productId: number) => {
+  const handleSelectProduct = (product: Product) => {
     setShowLiveSearch(false);
     setSearchTerm('');
-    navigate(`/product/${productId}`);
+    navigate(getProductUrl(product));
   };
 
   return (
@@ -294,7 +294,7 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
                       {searchResults.map((prod) => (
                         <div
                           key={prod.id}
-                          onClick={() => handleSelectProduct(prod.id)}
+                          onClick={() => handleSelectProduct(prod)}
                           className="p-3 flex items-center gap-3 hover:bg-[#FAF9F6] cursor-pointer transition-colors"
                         >
                           <img

@@ -22,16 +22,19 @@ import { Product, ProductPrices } from '../types';
 import { getProduct, getProducts } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { SeoHelmet } from '../components/SeoHelmet';
+import { ProductDescriptionFormatted } from '../components/ProductDescriptionFormatted';
 import { useCart } from '../context/CartContext';
 import {
   decodeHtml,
   stripHtml,
   formatPrice,
   getDiscountPercentage,
+  getProductUrl,
 } from '../utils/formatters';
 
 export const ProductDetailPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id, slug } = useParams<{ id?: string; slug?: string }>();
+  const productIdentifier = slug || id;
   const navigate = useNavigate();
   const { addItem } = useCart();
 
@@ -64,16 +67,21 @@ export const ProductDetailPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     async function loadData() {
-      if (!id) return;
+      if (!productIdentifier) return;
       try {
         setLoading(true);
         setError(null);
         setSelectedImageIndex(0);
         setQuantity(1);
 
-        const prod = await getProduct(id);
+        const prod = await getProduct(productIdentifier);
         if (!isMounted) return;
         setProduct(prod);
+
+        // If accessed via numeric ID or uncanonical slug, upgrade the browser address bar to the SEO slug
+        if (prod.slug && typeof window !== 'undefined' && window.location.pathname !== `/product/${prod.slug}`) {
+          window.history.replaceState(null, '', `/product/${prod.slug}`);
+        }
 
         // Initialize default selected attributes from variations or first terms
         if (prod.attributes && prod.attributes.length > 0) {
@@ -147,7 +155,7 @@ export const ProductDetailPage: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [productIdentifier]);
 
   // Find matched variation ID based on selected attributes
   const matchedVariation = useMemo(() => {
@@ -286,13 +294,13 @@ export const ProductDetailPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
       <SeoHelmet
-        title={title}
+        title={`${title} – Buy Online | Novatic Furniture India`}
         description={
           plainShortDesc.slice(0, 155) ||
-          `Buy ${title} at affordable direct factory prices from Novatic Furniture. Free pan-India shipping.`
+          `Buy ${title} online from Novatic Furniture. Heavy-duty build, rust-proof finish, with free doorstep delivery across India.`
         }
         image={product.images?.[0]?.src}
-        canonicalPath={`/product/${product.id}`}
+        canonicalPath={getProductUrl(product)}
         type="product"
         breadcrumbs={[
           { name: 'Home', url: '/' },
@@ -300,7 +308,7 @@ export const ProductDetailPage: React.FC = () => {
           ...(primaryCategory
             ? [{ name: decodeHtml(primaryCategory.name), url: `/category/${primaryCategory.slug}` }]
             : []),
-          { name: title, url: `/product/${product.id}` },
+          { name: title, url: getProductUrl(product) },
         ]}
         jsonLd={{
           '@type': 'Product',
@@ -320,7 +328,7 @@ export const ProductDetailPage: React.FC = () => {
               ? 'https://schema.org/InStock'
               : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
-            url: `https://shop.novaticfurniture.com/product/${product.id}`,
+            url: `https://shop.novaticfurniture.com${getProductUrl(product)}`,
             seller: {
               '@type': 'Organization',
               name: 'Novatic Furniture',
@@ -701,6 +709,16 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Key Product Highlights (First 7-8 pointers with Read More) */}
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#ECE7DE] shadow-xs">
+            <ProductDescriptionFormatted
+              htmlDescription={product.description}
+              shortDescription={product.short_description}
+              initialLimit={7}
+              titleBadge="Key Features & Highlights"
+            />
+          </div>
+
         </div>
 
       </div>
@@ -744,12 +762,13 @@ export const ProductDetailPage: React.FC = () => {
         </div>
 
         {activeTab === 'desc' && (
-          <div className="prose prose-sm max-w-none text-[#57534E] leading-relaxed space-y-4">
-            {plainFullDesc ? (
-              <p className="whitespace-pre-line">{plainFullDesc}</p>
-            ) : (
-              <p>{plainShortDesc || 'Detailed description coming soon.'}</p>
-            )}
+          <div className="space-y-4">
+            <ProductDescriptionFormatted
+              htmlDescription={product.description}
+              shortDescription={product.short_description}
+              initialLimit={8}
+              titleBadge="Full Specifications & Pointers"
+            />
           </div>
         )}
 

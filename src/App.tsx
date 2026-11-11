@@ -73,6 +73,10 @@ export default function App() {
                 }
               />
               <Route
+                path="/product/:slug"
+                element={<ProductDetailPage />}
+              />
+              <Route
                 path="/product/:id"
                 element={<ProductDetailPage />}
               />

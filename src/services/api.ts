@@ -515,23 +515,49 @@ export async function getProducts(
   return result;
 }
 
-export async function getProduct(id: number | string): Promise<Product> {
-  const cacheKey = `product_${id}`;
+export async function getProduct(slugOrId: number | string): Promise<Product> {
+  const isNumeric = typeof slugOrId === 'number' || /^\d+$/.test(String(slugOrId).trim());
+  const cacheKey = `product_${slugOrId}`;
   const cached = memoryCache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data as Product;
   }
 
-  const res = await storeApiFetch(`/products/${id}`);
-  if (!res.ok) {
-    if (res.status === 404) {
-      throw new Error(`Product #${id} was not found.`);
+  if (isNumeric) {
+    const res = await storeApiFetch(`/products/${slugOrId}`);
+    if (!res.ok) {
+      if (res.status === 404) {
+        throw new Error(`Product #${slugOrId} was not found.`);
+      }
+      throw new Error(`Store API returned HTTP ${res.status}: ${res.statusText}`);
     }
+
+    const product: Product = await res.json();
+    memoryCache.set(cacheKey, { data: product, timestamp: Date.now() });
+    if (product.slug) {
+      memoryCache.set(`product_${product.slug}`, { data: product, timestamp: Date.now() });
+    }
+    return product;
+  }
+
+  // Otherwise, it's an SEO slug! Fetch via /products?slug=...
+  const url = buildApiUrl('/products');
+  url.searchParams.set('slug', String(slugOrId).trim());
+  url.searchParams.set('per_page', '1');
+
+  const res = await storeApiFetch(url.toString());
+  if (!res.ok) {
     throw new Error(`Store API returned HTTP ${res.status}: ${res.statusText}`);
   }
 
-  const product: Product = await res.json();
+  const products: Product[] = await res.json();
+  if (!products || products.length === 0) {
+    throw new Error(`Product "${slugOrId}" was not found.`);
+  }
+
+  const product = products[0];
   memoryCache.set(cacheKey, { data: product, timestamp: Date.now() });
+  memoryCache.set(`product_${product.id}`, { data: product, timestamp: Date.now() });
   return product;
 }
 

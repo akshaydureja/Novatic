@@ -18,7 +18,9 @@ import {
   stripHtml,
   formatPrice,
   getDiscountPercentage,
+  getProductUrl,
 } from '../utils/formatters';
+import { ProductDescriptionFormatted } from './ProductDescriptionFormatted';
 
 export const QuickViewModal: React.FC = () => {
   const { quickViewProduct, closeQuickView, addItem } = useCart();
@@ -356,12 +358,15 @@ export const QuickViewModal: React.FC = () => {
               )}
             </div>
 
-            {/* Short description */}
-            {plainShortDesc && (
-              <p className="text-xs text-[#615B53] line-clamp-3 leading-relaxed">
-                {plainShortDesc}
-              </p>
-            )}
+            {/* Formatted Highlights & Pointers */}
+            <div className="pt-1">
+              <ProductDescriptionFormatted
+                htmlDescription={product.description}
+                shortDescription={product.short_description}
+                initialLimit={5}
+                titleBadge="Key Features"
+              />
+            </div>
 
             {/* Variations / Attributes */}
             {product.attributes && product.attributes.length > 0 && (
@@ -487,7 +492,7 @@ export const QuickViewModal: React.FC = () => {
             {/* View Full Product Link */}
             <div className="pt-2 text-center">
               <Link
-                to={`/product/${product.id}`}
+                to={getProductUrl(product)}
                 onClick={closeQuickView}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#57534E] hover:text-[#C85A17] underline"
               >
