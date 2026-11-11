@@ -155,12 +155,23 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
       <SeoHelmet
         title={
           activeCategoryObj
-            ? `${decodeHtml(activeCategoryObj.name)} Storage Solutions`
+            ? `${decodeHtml(activeCategoryObj.name)} Storage Solutions – Buy Online India`
             : currentSearch
-            ? `Search: "${currentSearch}"`
-            : 'Shop Affordable Storage & Organization Furniture'
+            ? `Search: "${currentSearch}" – Novatic Store`
+            : 'Buy Multipurpose Storage Racks & Organizers Online – Novatic Furniture India'
         }
         description="Browse heavy duty storage racks, kitchen shelves, collapsible wardrobes, plant stands, and shoe racks with free delivery across India."
+        canonicalPath="/shop"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Shop Catalog', url: '/shop' },
+        ]}
+        jsonLd={{
+          '@type': 'CollectionPage',
+          name: 'Novatic Furniture Storage Catalog',
+          description: 'Browse heavy duty storage racks, kitchen shelves, collapsible wardrobes, plant stands, and shoe racks with free delivery across India.',
+          url: 'https://shop.novaticfurniture.com/shop',
+        }}
       />
 
       {/* Page Heading & Search */}

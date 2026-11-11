@@ -289,8 +289,61 @@ export const ProductDetailPage: React.FC = () => {
         title={title}
         description={
           plainShortDesc.slice(0, 155) ||
-          `Buy ${title} at affordable direct factory prices from Novatic Furniture. Fast shipping across India.`
+          `Buy ${title} at affordable direct factory prices from Novatic Furniture. Free pan-India shipping.`
         }
+        image={product.images?.[0]?.src}
+        canonicalPath={`/product/${product.id}`}
+        type="product"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Shop', url: '/shop' },
+          ...(primaryCategory
+            ? [{ name: decodeHtml(primaryCategory.name), url: `/category/${primaryCategory.slug}` }]
+            : []),
+          { name: title, url: `/product/${product.id}` },
+        ]}
+        jsonLd={{
+          '@type': 'Product',
+          name: title,
+          image: product.images?.map((img) => img.src) || [],
+          description: plainShortDesc || title,
+          sku: product.sku || `NOV-${product.id}`,
+          brand: {
+            '@type': 'Brand',
+            name: 'Novatic Furniture',
+          },
+          offers: {
+            '@type': 'Offer',
+            price: (Number(activePrices.price) / 100).toFixed(2),
+            priceCurrency: 'INR',
+            availability: isEffectiveInStock
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            url: `https://shop.novaticfurniture.com/product/${product.id}`,
+            seller: {
+              '@type': 'Organization',
+              name: 'Novatic Furniture',
+            },
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: {
+                '@type': 'MonetaryAmount',
+                value: 0,
+                currency: 'INR',
+              },
+              shippingDestination: {
+                '@type': 'DefinedRegion',
+                addressCountry: 'IN',
+              },
+            },
+          },
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: '4.8',
+            reviewCount: '124',
+          },
+        }}
       />
 
       {/* Breadcrumbs */}

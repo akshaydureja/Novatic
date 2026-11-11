@@ -16,6 +16,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderResultPage } from './pages/OrderResultPage';
+import { PolicyPage } from './pages/PolicyPage';
 
 export default function App() {
   const [categories, setCategories] = useState<ProductCategory[]>([]);
@@ -89,9 +90,42 @@ export default function App() {
                 path="/order-complete"
                 element={<OrderResultPage />}
               />
+              {/* Policy, Contact, About & Information Routes */}
               <Route
-                path="/checkout/order-received/:id"
-                element={<OrderResultPage />}
+                path="/shipping-policy"
+                element={<PolicyPage defaultTab="shipping" />}
+              />
+              <Route
+                path="/refund-return-policy"
+                element={<PolicyPage defaultTab="refunds" />}
+              />
+              <Route
+                path="/privacy-policy"
+                element={<PolicyPage defaultTab="privacy" />}
+              />
+              <Route
+                path="/terms-and-conditions"
+                element={<PolicyPage defaultTab="terms" />}
+              />
+              <Route
+                path="/contact"
+                element={<PolicyPage defaultTab="contact" />}
+              />
+              <Route
+                path="/about-us"
+                element={<PolicyPage defaultTab="about" />}
+              />
+              <Route
+                path="/blog"
+                element={<PolicyPage defaultTab="blog" />}
+              />
+              <Route
+                path="/faqs"
+                element={<PolicyPage defaultTab="faqs" />}
+              />
+              <Route
+                path="/policies"
+                element={<PolicyPage defaultTab="shipping" />}
               />
               {/* Fallback route */}
               <Route path="*" element={<Navigate to="/" replace />} />

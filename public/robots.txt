@@ -1,0 +1,24 @@
+# Robots.txt for Novatic Furniture Webapp (shop.novaticfurniture.com)
+User-agent: *
+Allow: /
+Allow: /shop
+Allow: /category/
+Allow: /product/
+Allow: /shipping-policy
+Allow: /refund-return-policy
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /contact
+Allow: /about-us
+Allow: /faqs
+
+# Disallow checkout sessions & private cart data
+Disallow: /cart
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /order-complete
+Disallow: /api/
+
+# Sitemaps for Googlebot and search engines
+Sitemap: https://shop.novaticfurniture.com/sitemap.xml
+Sitemap: https://novaticfurniture.com/sitemap.xml

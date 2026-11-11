@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Layers,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { ProductCategory, Product } from '../types';
@@ -112,8 +113,18 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
               Rust-Proof Heavy Duty Quality
             </span>
           </div>
-          <div className="text-center sm:text-right w-full sm:w-auto font-medium text-[11px] text-[#E5DFD3]">
-            Affordable Storage Furniture &amp; Organization Solutions
+          <div className="flex items-center gap-2.5 text-center sm:text-right w-full sm:w-auto font-medium text-[11px] text-[#E5DFD3] justify-center sm:justify-end">
+            <span>Affordable Storage Furniture &amp; Organization Solutions</span>
+            <span className="hidden sm:inline text-[#78716C]">&bull;</span>
+            <a
+              href="https://novaticfurniture.com/blog/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline text-[#D6D0C7] hover:text-[#E68A5C] transition-colors"
+              title="Novatic Storage Blog"
+            >
+              Storage Blog
+            </a>
           </div>
         </div>
       </div>
@@ -450,6 +461,57 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
                     </Link>
                   ))}
                 </div>
+              </div>
+
+              {/* Customer Policies & Help in Mobile Drawer */}
+              <div className="mt-6 pt-4 border-t border-[#E7E2D8] space-y-1">
+                <p className="px-3 text-xs font-bold text-[#78716C] uppercase tracking-wider mb-2">
+                  Customer Policies &amp; Help
+                </p>
+                <Link
+                  to="/terms-and-conditions"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-xs font-medium text-[#44403C] hover:bg-[#EFECE6]"
+                >
+                  Terms &amp; Conditions
+                </Link>
+                <Link
+                  to="/shipping-policy"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-xs font-medium text-[#44403C] hover:bg-[#EFECE6]"
+                >
+                  Shipping Policy
+                </Link>
+                <Link
+                  to="/refund-return-policy"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-xs font-medium text-[#44403C] hover:bg-[#EFECE6]"
+                >
+                  Refund &amp; Return Policy
+                </Link>
+                <Link
+                  to="/privacy-policy"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-xs font-medium text-[#44403C] hover:bg-[#EFECE6]"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  to="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-xl text-xs font-medium text-[#44403C] hover:bg-[#EFECE6]"
+                >
+                  Contact Us
+                </Link>
+                <a
+                  href="https://novaticfurniture.com/blog/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#57534E] hover:bg-[#EFECE6]"
+                >
+                  <span>Storage Blog &amp; Guides</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#8C827A]" />
+                </a>
               </div>
             </div>
 

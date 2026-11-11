@@ -179,8 +179,12 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
   return (
     <div className="space-y-12 sm:space-y-16 pb-16">
       <SeoHelmet
-        title="Affordable Storage Furniture & Organization Solutions"
+        title="Novatic Furniture – Buy Heavy-Duty Multipurpose Racks, Kitchen Organizers & Plant Stands Online India"
         description="Shop heavy-duty multipurpose racks, kitchen organizers, collapsible wardrobes, bookshelves, and shoe racks. High-utility storage with free pan-India delivery."
+        canonicalPath="/"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+        ]}
       />
 
       {/* 1. TOP SPOTLIGHT & SHOPPABLE STORIES BAR: Stops the customer immediately upon arrival */}

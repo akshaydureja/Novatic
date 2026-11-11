@@ -73,8 +73,20 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       <SeoHelmet
-        title={`${catName} - Affordable Storage Furniture`}
+        title={`${catName} – Multipurpose Storage & Home Organization`}
         description={`Explore our collection of ${catName} storage and organization furniture. Heavy duty rust-proof designs with free delivery across India.`}
+        canonicalPath={`/category/${slug}`}
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Categories', url: '/shop' },
+          { name: catName, url: `/category/${slug}` },
+        ]}
+        jsonLd={{
+          '@type': 'CollectionPage',
+          name: `${catName} – Storage Furniture Collection`,
+          description: `Explore our collection of ${catName} storage and organization furniture. Heavy duty rust-proof designs with free delivery across India.`,
+          url: `https://shop.novaticfurniture.com/category/${slug}`,
+        }}
       />
 
       {/* Breadcrumbs */}
