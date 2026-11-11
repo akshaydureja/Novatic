@@ -10,7 +10,28 @@ import {
 } from '../types';
 import { decodeHtml } from '../utils/formatters';
 
-export const BASE_URL = '/api/wc';
+export const STORE_API_BASE = 'https://novaticfurniture.com/wp-json/wc/store/v1';
+
+/**
+ * Determine the Store API base URL.
+ * When deployed (e.g. on Hostinger, Vercel, Netlify, custom domain), always connect directly
+ * to the public WooCommerce Store API (STORE_API_BASE).
+ * On local dev server (localhost, 127.0.0.1, run.app), use the /api/wc proxy.
+ */
+export function getBaseApiUrl(): string {
+  if (typeof window === 'undefined') {
+    return STORE_API_BASE;
+  }
+  const host = window.location.hostname;
+  const isLocalOrDevServer =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('run.app');
+
+  return isLocalOrDevServer ? '/api/wc' : STORE_API_BASE;
+}
+
+export const BASE_URL = getBaseApiUrl();
 export const PAYMENT_METHOD_ID = 'phonepe';
 
 const CART_TOKEN_STORAGE_KEY = 'novatic_wc_cart_token';
@@ -69,17 +90,22 @@ export function resetStoredCartTokens(): void {
  * - Injects Cart-Token on every request.
  * - Injects Nonce on mutating requests (POST, PUT, DELETE, PATCH).
  * - Extracts and saves updated Cart-Token and Nonce from response headers.
- * - Routes via backend proxy /api/wc to bypass CORS header hiding.
+ * - Supports direct Store API on deployed sites (Hostinger, etc.) and auto-recovers from proxy 404s.
  */
 async function storeApiFetch(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<Response> {
+  const base = getBaseApiUrl();
   let url = endpoint;
-  if (url.startsWith('https://novaticfurniture.com/wp-json/wc/store/v1')) {
-    url = url.replace('https://novaticfurniture.com/wp-json/wc/store/v1', '/api/wc');
-  } else if (!url.startsWith('http') && !url.startsWith('/api/wc')) {
-    url = `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+
+  if (!url.startsWith('http')) {
+    if (base.startsWith('http')) {
+      const clean = url.startsWith('/') ? url : `/${url}`;
+      url = `${base}${clean}`;
+    } else {
+      url = `${base}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
   }
 
   const method = (options.method || 'GET').toUpperCase();
@@ -114,12 +140,36 @@ async function storeApiFetch(
       method,
       headers,
     });
+
+    // Auto-fallback: if the relative proxy /api/wc fails with 404 (e.g. running on static server),
+    // automatically fallback to direct WooCommerce Store API
+    if (res.status === 404 && url.includes('/api/wc')) {
+      const fallbackUrl = url.replace(/.*\/api\/wc/, STORE_API_BASE);
+      console.warn(`Proxy /api/wc returned 404, falling back to direct Store API: ${fallbackUrl}`);
+      res = await fetch(fallbackUrl, {
+        ...options,
+        method,
+        headers,
+      });
+    }
   } catch (netErr: unknown) {
-    const msg = netErr instanceof Error ? netErr.message : String(netErr);
-    console.error('Store API network/proxy error:', netErr);
-    throw new Error(
-      `Network connection failure when reaching ${endpoint}: ${msg}. Please verify internet access.`
-    );
+    // If local proxy failed completely, try direct Store API
+    if (url.includes('/api/wc')) {
+      const fallbackUrl = url.replace(/.*\/api\/wc/, STORE_API_BASE);
+      try {
+        res = await fetch(fallbackUrl, {
+          ...options,
+          method,
+          headers,
+        });
+      } catch {
+        const msg = netErr instanceof Error ? netErr.message : String(netErr);
+        throw new Error(`Network failure reaching ${endpoint}: ${msg}`);
+      }
+    } else {
+      const msg = netErr instanceof Error ? netErr.message : String(netErr);
+      throw new Error(`Network failure reaching ${endpoint}: ${msg}`);
+    }
   }
 
   // Capture updated Cart-Token and Nonce from response headers
@@ -159,12 +209,18 @@ export async function getCart(): Promise<StoreCart> {
 }
 
 function buildApiUrl(path: string): URL {
-  const base =
+  const baseEndpoint = getBaseApiUrl();
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+
+  if (baseEndpoint.startsWith('http')) {
+    return new URL(`${baseEndpoint}${cleanPath}`);
+  }
+
+  const origin =
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
       : 'http://localhost:3000';
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return new URL(`${BASE_URL}${cleanPath}`, base);
+  return new URL(`${baseEndpoint}${cleanPath}`, origin);
 }
 
 /**
