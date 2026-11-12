@@ -152,8 +152,8 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
                 aria-label="Novatic Furniture - Organised Home is Sweet Home"
               >
                 <img
-                  src="/assets/aistudio/novatic-logo-trimmed.png"
-                  alt="Novatic Furniture"
+                  src="/assets/aistudio/novatic-brand-logo.png"
+                  alt="Novatic Furniture - Organised Home is Sweet Home"
                   className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-102"
                 />
               </Link>
@@ -398,9 +398,9 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
                   className="flex items-center"
                 >
                   <img
-                    src="/assets/aistudio/novatic-logo-trimmed.png"
-                    alt="Novatic Furniture"
-                    className="h-9 w-auto object-contain"
+                    src="/assets/aistudio/novatic-brand-logo.png"
+                    alt="Novatic Furniture - Organised Home is Sweet Home"
+                    className="h-9 sm:h-10 w-auto object-contain"
                   />
                 </Link>
                 <button

@@ -158,8 +158,8 @@ export const OrderResultPage: React.FC = () => {
             <div className="flex justify-center pb-1">
               <Link to="/" aria-label="Novatic Furniture">
                 <img
-                  src="/assets/aistudio/novatic-logo-trimmed.png"
-                  alt="Novatic Furniture"
+                  src="/assets/aistudio/novatic-brand-logo.png"
+                  alt="Novatic Furniture - Organised Home is Sweet Home"
                   className="h-10 sm:h-12 w-auto object-contain"
                 />
               </Link>

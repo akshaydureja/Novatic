@@ -8,6 +8,7 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { QuickViewModal } from './components/QuickViewModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { WhatsAppStickyButton } from './components/WhatsAppStickyButton';
 import { Toast } from './components/Toast';
 import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
@@ -147,6 +148,9 @@ export default function App() {
 
           {/* Mobile Sticky Bottom Nav Bar */}
           <MobileBottomNav />
+
+          {/* Sticky WhatsApp Contact Button */}
+          <WhatsAppStickyButton />
 
           {/* Global Footer */}
           <Footer categories={categories} />

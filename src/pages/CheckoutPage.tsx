@@ -288,8 +288,8 @@ export const CheckoutPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <Link to="/" className="shrink-0" aria-label="Novatic Furniture">
             <img
-              src="/assets/aistudio/novatic-logo-trimmed.png"
-              alt="Novatic Furniture"
+              src="/assets/aistudio/novatic-brand-logo.png"
+              alt="Novatic Furniture - Organised Home is Sweet Home"
               className="h-10 sm:h-12 w-auto object-contain"
             />
           </Link>

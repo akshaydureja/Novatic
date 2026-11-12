@@ -187,8 +187,8 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
         ]}
       />
 
-      {/* 1. TOP SPOTLIGHT & SHOPPABLE STORIES BAR: Stops the customer immediately upon arrival */}
-      <HomeTopSpotlight />
+      {/* 1. TOP SPOTLIGHT & SHOPPABLE STORIES BAR: Flash deals slider + urgency countdown + story pods */}
+      <HomeTopSpotlight products={allProducts} onQuickView={openQuickView} />
 
       {/* 2. SHOPPING-FIRST PRODUCT SHELF: Featured Organizers & Deals right below Quick Room Organizers */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
