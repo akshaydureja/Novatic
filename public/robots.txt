@@ -12,13 +12,13 @@ Allow: /contact
 Allow: /about-us
 Allow: /faqs
 
-# Disallow checkout sessions & private cart data
+# Disallow private sessions, API routes, and internal prerender templates
 Disallow: /cart
 Disallow: /checkout
 Disallow: /checkout/
 Disallow: /order-complete
 Disallow: /api/
+Disallow: /_prerender/
 
-# Sitemaps for Googlebot and search engines
+# Sitemap for Googlebot and search engines
 Sitemap: https://shop.novaticfurniture.com/sitemap.xml
-Sitemap: https://novaticfurniture.com/sitemap.xml

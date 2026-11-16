@@ -162,6 +162,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
         }
         description="Browse heavy duty storage racks, kitchen shelves, collapsible wardrobes, plant stands, and shoe racks with free delivery across India."
         canonicalPath="/shop"
+        noindex={Boolean(currentSearch || currentCategory || currentOrderBy !== 'date' || currentOrder !== 'desc')}
         breadcrumbs={[
           { name: 'Home', url: '/' },
           { name: 'Shop Catalog', url: '/shop' },

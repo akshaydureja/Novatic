@@ -36,6 +36,8 @@ export const CartPage: React.FC = () => {
       <SeoHelmet
         title="Your Shopping Cart"
         description="Review selected storage furniture items in your cart. Free delivery across India."
+        noindex
+        nofollow
       />
 
       {/* Breadcrumb */}

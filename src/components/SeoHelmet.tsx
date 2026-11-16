@@ -11,6 +11,8 @@ export interface SeoProps {
   image?: string;
   canonicalPath?: string;
   type?: 'website' | 'product' | 'article';
+  noindex?: boolean;
+  nofollow?: boolean;
   breadcrumbs?: BreadcrumbItem[];
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
@@ -24,6 +26,8 @@ export const SeoHelmet: React.FC<SeoProps> = ({
   image,
   canonicalPath,
   type = 'website',
+  noindex = false,
+  nofollow = false,
   breadcrumbs,
   jsonLd,
 }) => {
@@ -34,7 +38,9 @@ export const SeoHelmet: React.FC<SeoProps> = ({
         : DEFAULT_ORIGIN;
 
     const fullTitle = title
-      ? `${title} | Novatic Furniture`
+      ? title.toLowerCase().includes('novatic furniture')
+        ? title
+        : `${title} | Novatic Furniture`
       : 'Novatic Furniture – Affordable Storage Racks & Home Organizers Online India';
 
     const defaultDesc =
@@ -45,16 +51,18 @@ export const SeoHelmet: React.FC<SeoProps> = ({
     // 1. Page Title
     document.title = fullTitle;
 
-    // 2. Meta description
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', finalDesc);
+    // Helper for <meta name="...">
+    const setMetaName = (name: string, content: string) => {
+      let el = document.querySelector(`meta[name="${name}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('name', name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
 
-    // 3. OpenGraph tags
+    // Helper for <meta property="...">
     const setMetaProp = (property: string, content: string) => {
       let el = document.querySelector(`meta[property="${property}"]`);
       if (!el) {
@@ -65,6 +73,14 @@ export const SeoHelmet: React.FC<SeoProps> = ({
       el.setAttribute('content', content);
     };
 
+    // 2. Meta description & robots directives
+    setMetaName('description', finalDesc);
+    const robotsContent = noindex
+      ? `${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}`
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    setMetaName('robots', robotsContent);
+
+    // 3. OpenGraph tags
     setMetaProp('og:title', fullTitle);
     setMetaProp('og:description', finalDesc);
     setMetaProp('og:type', type);
@@ -80,16 +96,6 @@ export const SeoHelmet: React.FC<SeoProps> = ({
     setMetaProp('og:url', canonicalUrl);
 
     // 4. Twitter tags
-    const setMetaName = (name: string, content: string) => {
-      let el = document.querySelector(`meta[name="${name}"]`);
-      if (!el) {
-        el = document.createElement('meta');
-        el.setAttribute('name', name);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
-
     setMetaName('twitter:title', fullTitle);
     setMetaName('twitter:description', finalDesc);
     setMetaName('twitter:image', finalImage);
@@ -146,11 +152,7 @@ export const SeoHelmet: React.FC<SeoProps> = ({
     } else if (scriptTag) {
       scriptTag.remove();
     }
-
-    return () => {
-      // Optional cleanup on unmount
-    };
-  }, [title, description, image, canonicalPath, type, breadcrumbs, jsonLd]);
+  }, [title, description, image, canonicalPath, type, noindex, nofollow, breadcrumbs, jsonLd]);
 
   return null;
 };

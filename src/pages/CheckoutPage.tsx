@@ -240,7 +240,7 @@ export const CheckoutPage: React.FC = () => {
   if (!cartLoading && items.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4">
-        <SeoHelmet title="Checkout - Cart is Empty" />
+        <SeoHelmet title="Checkout - Cart is Empty" noindex nofollow />
         <div className="w-16 h-16 mx-auto rounded-3xl bg-[#FAF0E6] text-[#C85A17] flex items-center justify-center">
           <Truck className="w-8 h-8" />
         </div>
@@ -268,6 +268,8 @@ export const CheckoutPage: React.FC = () => {
       <SeoHelmet
         title="Secure Checkout - Novatic Furniture"
         description="Complete your order securely with PhonePe UPI, Cards, and NetBanking. Free delivery across India."
+        noindex
+        nofollow
       />
 
       {/* Breadcrumb */}

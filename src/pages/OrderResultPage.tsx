@@ -125,6 +125,8 @@ export const OrderResultPage: React.FC = () => {
             ? 'Payment Failed - Novatic Furniture'
             : 'Verifying Order Payment'
         }
+        noindex
+        nofollow
       />
 
       {/* 1. LOADING & CONFIRMING STATE */}

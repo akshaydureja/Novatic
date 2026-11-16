@@ -2,6 +2,7 @@ process.env.DISABLE_HMR = 'true';
 
 import express, { Request, Response } from 'express';
 import http from 'http';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -158,9 +159,18 @@ async function startServer() {
 
   if (isProduction) {
     const distPath = path.resolve(__dirname, 'dist');
+    const prerenderDir = path.join(distPath, '_prerender');
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distPath, 'index.html'));
+    app.get('*', (req, res) => {
+      const cleanPath = (req.path || '/').replace(/\/+$/, '') || '/';
+      const candidate =
+        cleanPath === '/'
+          ? path.join(prerenderDir, 'index.html')
+          : path.join(prerenderDir, `${cleanPath.slice(1)}.html`);
+      if (candidate.startsWith(prerenderDir) && fs.existsSync(candidate)) {
+        return res.sendFile(candidate);
+      }
+      return res.sendFile(path.resolve(distPath, 'index.html'));
     });
   } else {
     const { createServer } = await import('vite');

@@ -2,12 +2,22 @@
   RewriteEngine On
   RewriteBase /
 
+  # Block direct access to internal prerender cache folder
+  RewriteRule ^_prerender/ - [F,L]
+
+  # Dynamic live sitemap (falls back to static sitemap.xml if upstream API is unavailable)
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
   # Route Store API proxy calls to api.php on Hostinger
   RewriteRule ^api/wc/(.*)$ api.php?endpoint=$1 [QSA,L]
 
+  # Serve existing static files and directories directly (index.html, JS, CSS, images, robots.txt)
   RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_FILENAME} !-l
-  RewriteRule . /index.html [L]
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d [OR]
+  RewriteCond %{REQUEST_FILENAME} -l
+  RewriteRule ^ - [L]
+
+  # Route all storefront routes through seo.php for prerendered HTML, live WooCommerce SEO, and proper 404/301 codes
+  RewriteRule ^ seo.php [L]
 </IfModule>

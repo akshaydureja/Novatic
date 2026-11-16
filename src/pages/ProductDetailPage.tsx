@@ -202,6 +202,11 @@ export const ProductDetailPage: React.FC = () => {
   if (error || !product) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
+        <SeoHelmet
+          title="Product Not Available"
+          description="This product could not be found in the Novatic Furniture catalog."
+          noindex
+        />
         <AlertCircle className="w-12 h-12 text-[#DC2626] mx-auto" />
         <h2 className="text-xl font-bold text-[#2D2A26]">Product Not Available</h2>
         <p className="text-sm text-[#78716C]">{error || 'Could not find this product.'}</p>
@@ -346,11 +351,15 @@ export const ProductDetailPage: React.FC = () => {
               },
             },
           },
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: '4.8',
-            reviewCount: '124',
-          },
+          ...(Number(product.average_rating) > 0 && product.review_count > 0
+            ? {
+                aggregateRating: {
+                  '@type': 'AggregateRating',
+                  ratingValue: product.average_rating,
+                  reviewCount: String(product.review_count),
+                },
+              }
+            : {}),
         }}
       />
 
