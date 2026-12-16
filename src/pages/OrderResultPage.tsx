@@ -43,6 +43,11 @@ export const OrderResultPage: React.FC = () => {
     sessionStorage.getItem('novatic_last_billing_email') ||
     '';
 
+  const paymentMethodParam =
+    searchParams.get('payment_method') ||
+    sessionStorage.getItem('novatic_last_payment_method') ||
+    '';
+
   const [order, setOrder] = useState<StoreOrder | null>(null);
   const [viewState, setViewState] = useState<'loading' | 'confirming' | 'success' | 'failed' | 'timeout'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -69,8 +74,16 @@ export const OrderResultPage: React.FC = () => {
 
         setOrder(orderData);
         const currentStatus = orderData.status?.toLowerCase();
+        const isCod =
+          paymentMethodParam === 'cod' ||
+          orderData.payment_method === 'cod' ||
+          Boolean(orderData.payment_method_title?.toLowerCase().includes('cash on delivery'));
 
-        if (currentStatus === 'processing' || currentStatus === 'completed') {
+        if (
+          currentStatus === 'processing' ||
+          currentStatus === 'completed' ||
+          (isCod && currentStatus === 'on-hold')
+        ) {
           setViewState('success');
           if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
           if (!isCartClearedRef.current) {
@@ -82,7 +95,7 @@ export const OrderResultPage: React.FC = () => {
           setErrorMsg('The payment was cancelled or failed with your bank. No funds were debited.');
           if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
         } else {
-          // 'pending' or 'on-hold'
+          // 'pending' or 'on-hold' (online payment gateway confirmation pending)
           setViewState('confirming');
           attempts += 1;
           setPollCount(attempts);
@@ -173,13 +186,21 @@ export const OrderResultPage: React.FC = () => {
 
             <div className="space-y-1">
               <span className="text-xs font-extrabold uppercase tracking-widest text-[#16A34A]">
-                Payment Successful
+                {paymentMethodParam === 'cod' ||
+                order?.payment_method === 'cod' ||
+                order?.payment_method_title?.toLowerCase().includes('cash on delivery')
+                  ? 'Order Confirmed • Cash on Delivery'
+                  : 'Payment Successful'}
               </span>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-[#22201D] font-serif">
                 Thank you for your order!
               </h1>
               <p className="text-sm text-[#78716C] max-w-md mx-auto">
-                Your order has been received and is now being prepared for doorstep dispatch.
+                {paymentMethodParam === 'cod' ||
+                order?.payment_method === 'cod' ||
+                order?.payment_method_title?.toLowerCase().includes('cash on delivery')
+                  ? 'Your Cash on Delivery order is confirmed and being prepared for dispatch. Pay via Cash or UPI at your doorstep.'
+                  : 'Your order has been received and is now being prepared for doorstep dispatch.'}
               </p>
             </div>
 
@@ -236,7 +257,13 @@ export const OrderResultPage: React.FC = () => {
                   <span className="font-semibold text-[#16A34A]">FREE</span>
                 </div>
                 <div className="flex justify-between text-base font-black text-[#242424] pt-2 border-t border-[#F5F2EB]">
-                  <span>Total Paid via PhonePe</span>
+                  <span>
+                    {paymentMethodParam === 'cod' ||
+                    order?.payment_method === 'cod' ||
+                    order?.payment_method_title?.toLowerCase().includes('cash on delivery')
+                      ? 'Total Payable on Delivery (COD)'
+                      : 'Total Paid via PhonePe'}
+                  </span>
                   <span className="tabular-nums">
                     {formatPrice(order.prices?.total_price, order.prices?.currency_minor_unit ?? 2, order.prices?.currency_symbol ?? '₹')}
                   </span>

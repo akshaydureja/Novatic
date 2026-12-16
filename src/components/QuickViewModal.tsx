@@ -157,7 +157,7 @@ export const QuickViewModal: React.FC = () => {
   const product = quickViewProduct;
   const title = decodeHtml(product.name);
   const images = product.images && product.images.length > 0 ? product.images : [];
-  const currentImg = images[activeImageIdx]?.src || '/placeholder-furniture.png';
+  const currentImg = images[activeImageIdx]?.src || '/assets/aistudio/novatic-emblem.png';
 
   // Dynamic pricing based on matched variation
   const activePrices =

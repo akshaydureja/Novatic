@@ -104,7 +104,7 @@ export const CartDrawer: React.FC = () => {
               </div>
             ) : (
               items.map((item) => {
-                const itemImg = item.images?.[0]?.src || '/placeholder-furniture.png';
+                const itemImg = item.images?.[0]?.src || '/assets/aistudio/novatic-emblem.png';
                 const itemTitle = decodeHtml(item.name);
                 const lineTotal = item.totals?.line_total || item.prices?.price;
 

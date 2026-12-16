@@ -75,7 +75,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({ categories }) => {
         setTotalPages(res.totalPages);
         setTotalProducts(res.totalProducts);
       } catch (err) {
-        console.error('Failed to fetch products', err);
+        console.warn('Failed to fetch products', err);
         setError(
           err instanceof Error
             ? err.message

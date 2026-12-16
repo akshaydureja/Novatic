@@ -298,7 +298,7 @@ export const Header: React.FC<HeaderProps> = ({ categories = [] }) => {
                           className="p-3 flex items-center gap-3 hover:bg-[#FAF9F6] cursor-pointer transition-colors"
                         >
                           <img
-                            src={prod.images?.[0]?.src || '/placeholder-furniture.png'}
+                            src={prod.images?.[0]?.src || '/assets/aistudio/novatic-emblem.png'}
                             alt=""
                             className="w-10 h-10 object-contain rounded-lg bg-white border border-[#ECE7DE] p-1 flex-shrink-0"
                           />

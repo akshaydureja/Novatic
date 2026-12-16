@@ -244,7 +244,7 @@ export interface CheckoutPayload {
   billing_address: CheckoutAddress & { email: string };
   shipping_address: CheckoutAddress;
   customer_note?: string;
-  payment_method: string; // 'phonepe'
+  payment_method: string; // 'phonepe' | 'cod'
   payment_data: unknown[]; // empty array []
 }
 
@@ -304,6 +304,7 @@ export interface StoreOrder {
   billing_address: CheckoutAddress;
   shipping_address: CheckoutAddress;
   items: StoreOrderItem[];
+  payment_method?: string;
   payment_method_title?: string;
   customer_note?: string;
   date_created?: string;

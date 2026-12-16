@@ -52,7 +52,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({
           setProducts(prodRes.products);
         }
       } catch (err) {
-        console.error('Error loading category page:', err);
+        console.warn('Error loading category page:', err);
         if (isMounted) {
           setError(err instanceof Error ? err.message : 'Failed to load category.');
         }

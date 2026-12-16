@@ -10,11 +10,13 @@ import {
   CheckCircle2,
   Lock,
   RotateCcw,
+  Banknote,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import {
   placeOrder,
   PAYMENT_METHOD_ID,
+  COD_PAYMENT_METHOD_ID,
   CheckoutErrorDetails,
 } from '../services/api';
 import { INDIAN_STATES, CheckoutAddress } from '../types';
@@ -30,6 +32,7 @@ export const CheckoutPage: React.FC = () => {
     currencySymbol,
     currencyMinorUnit,
     selectShipping,
+    clearCart,
     actionInProgress,
   } = useCart();
 
@@ -63,6 +66,7 @@ export const CheckoutPage: React.FC = () => {
     country: 'IN',
   });
 
+  const [paymentMethod, setPaymentMethod] = useState<'phonepe' | 'cod'>('phonepe');
   const [customerNote, setCustomerNote] = useState('');
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -176,6 +180,9 @@ export const CheckoutPage: React.FC = () => {
             phone: billing.phone,
           };
 
+      const selectedGatewayId =
+        paymentMethod === 'cod' ? COD_PAYMENT_METHOD_ID : PAYMENT_METHOD_ID;
+
       const payload = {
         billing_address: {
           ...billing,
@@ -183,7 +190,7 @@ export const CheckoutPage: React.FC = () => {
         },
         shipping_address: effectiveShipping,
         customer_note: customerNote.trim() || undefined,
-        payment_method: PAYMENT_METHOD_ID,
+        payment_method: selectedGatewayId,
         payment_data: [],
       };
 
@@ -194,11 +201,35 @@ export const CheckoutPage: React.FC = () => {
         sessionStorage.setItem('novatic_last_order_id', String(response.order_id));
         sessionStorage.setItem('novatic_last_order_key', response.order_key);
         sessionStorage.setItem('novatic_last_billing_email', billing.email.trim());
+        sessionStorage.setItem('novatic_last_payment_method', selectedGatewayId);
       } catch (err) {
         console.warn('SessionStorage write error:', err);
       }
 
       const { payment_result } = response;
+
+      if (selectedGatewayId === COD_PAYMENT_METHOD_ID) {
+        if (payment_result?.payment_status === 'failure') {
+          const detailsMsg = payment_result.payment_details
+            ?.map((d) => `${d.key}: ${d.value}`)
+            .join(', ');
+          setServerError(
+            detailsMsg || 'Cash on Delivery order could not be placed. Please retry or choose PhonePe.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        await clearCart().catch(() => {});
+        const params = new URLSearchParams({
+          order_id: String(response.order_id),
+          key: response.order_key,
+          billing_email: billing.email.trim(),
+          payment_method: COD_PAYMENT_METHOD_ID,
+        });
+        navigate(`/order-complete?${params.toString()}`);
+        return;
+      }
 
       if (payment_result.payment_status === 'success' && payment_result.redirect_url) {
         // Redirect to PhonePe hosted checkout
@@ -213,12 +244,20 @@ export const CheckoutPage: React.FC = () => {
         setIsSubmitting(false);
       } else if (payment_result.redirect_url) {
         window.location.href = payment_result.redirect_url;
+      } else if (payment_result.payment_status === 'success') {
+        const params = new URLSearchParams({
+          order_id: String(response.order_id),
+          key: response.order_key,
+          billing_email: billing.email.trim(),
+          payment_method: selectedGatewayId,
+        });
+        navigate(`/order-complete?${params.toString()}`);
       } else {
         setServerError('Payment could not be started. Please try again.');
         setIsSubmitting(false);
       }
     } catch (err: unknown) {
-      console.error('Checkout error:', err);
+      console.warn('Checkout error:', err);
       const customErr = err as Error & { details?: CheckoutErrorDetails };
       if (customErr.details) {
         setServerError(customErr.details.message);
@@ -300,7 +339,7 @@ export const CheckoutPage: React.FC = () => {
               Secure Direct Checkout
             </h1>
             <p className="text-xs text-[#78716C]">
-              Official Store &bull; Powered by PhonePe UPI &amp; Cards &bull; Pan-India Delivery
+              Official Store &bull; PhonePe UPI, Cards &amp; Cash on Delivery &bull; Pan-India Delivery
             </p>
           </div>
         </div>
@@ -675,35 +714,90 @@ export const CheckoutPage: React.FC = () => {
               Payment Method
             </h2>
 
-            {/* Single Payment Option: PhonePe */}
-            <div className="p-4 rounded-2xl border-2 border-[#C85A17] bg-[#FAF0E6]/50 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  id="phonepe"
-                  checked={true}
-                  readOnly
-                  className="mt-1 w-4 h-4 text-[#C85A17] accent-[#C85A17]"
-                />
-                <div className="space-y-1">
-                  <label htmlFor="phonepe" className="text-sm font-bold text-[#2D2A26] cursor-pointer flex items-center gap-2">
-                    <span>PhonePe (UPI, Cards, NetBanking)</span>
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#6739B7] text-white">
-                      Instant &amp; Safe
-                    </span>
-                  </label>
-                  <p className="text-xs text-[#615B53] leading-relaxed">
-                    Pay securely using Google Pay, PhonePe, Paytm, BHIM UPI, Credit/Debit Cards (Visa, Mastercard, RuPay), or NetBanking.
-                  </p>
+            <div className="space-y-3" role="radiogroup" aria-label="Select payment method">
+              {/* Option 1: PhonePe */}
+              <label
+                htmlFor="payment-phonepe"
+                className={`p-4 rounded-2xl border-2 flex items-start justify-between gap-3 cursor-pointer transition-all ${
+                  paymentMethod === 'phonepe'
+                    ? 'border-[#C85A17] bg-[#FAF0E6]/50'
+                    : 'border-[#E7E2D8] bg-[#FAF9F6] hover:border-[#DACFC0]'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    id="payment-phonepe"
+                    value="phonepe"
+                    checked={paymentMethod === 'phonepe'}
+                    onChange={() => setPaymentMethod('phonepe')}
+                    className="mt-1 w-4 h-4 text-[#C85A17] accent-[#C85A17] cursor-pointer"
+                  />
+                  <div className="space-y-1">
+                    <div className="text-sm font-bold text-[#2D2A26] flex flex-wrap items-center gap-2">
+                      <span>PhonePe (UPI, Cards, NetBanking)</span>
+                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#6739B7] text-white">
+                        Instant &amp; Safe
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#615B53] leading-relaxed">
+                      Pay securely using Google Pay, PhonePe, Paytm, BHIM UPI, Credit/Debit Cards (Visa, Mastercard, RuPay), or NetBanking.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <ShieldCheck className="w-5 h-5 text-[#C85A17] flex-shrink-0" />
+                <ShieldCheck
+                  className={`w-5 h-5 flex-shrink-0 ${
+                    paymentMethod === 'phonepe' ? 'text-[#C85A17]' : 'text-[#8C827A]'
+                  }`}
+                />
+              </label>
+
+              {/* Option 2: Cash on Delivery */}
+              <label
+                htmlFor="payment-cod"
+                className={`p-4 rounded-2xl border-2 flex items-start justify-between gap-3 cursor-pointer transition-all ${
+                  paymentMethod === 'cod'
+                    ? 'border-[#C85A17] bg-[#FAF0E6]/50'
+                    : 'border-[#E7E2D8] bg-[#FAF9F6] hover:border-[#DACFC0]'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    id="payment-cod"
+                    value="cod"
+                    checked={paymentMethod === 'cod'}
+                    onChange={() => setPaymentMethod('cod')}
+                    className="mt-1 w-4 h-4 text-[#C85A17] accent-[#C85A17] cursor-pointer"
+                  />
+                  <div className="space-y-1">
+                    <div className="text-sm font-bold text-[#2D2A26] flex flex-wrap items-center gap-2">
+                      <span>Cash on Delivery (COD)</span>
+                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-[#16A34A] text-white">
+                        Pay at Doorstep
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#615B53] leading-relaxed">
+                      Pay via cash or UPI QR directly to the delivery partner when your order is delivered to your address.
+                    </p>
+                  </div>
+                </div>
+
+                <Banknote
+                  className={`w-5 h-5 flex-shrink-0 ${
+                    paymentMethod === 'cod' ? 'text-[#16A34A]' : 'text-[#8C827A]'
+                  }`}
+                />
+              </label>
             </div>
 
             <p className="text-[11px] text-[#78716C] leading-relaxed">
-              After clicking &ldquo;Place Order&rdquo;, you will be securely redirected to PhonePe&apos;s hosted payment page to complete your transaction.
+              {paymentMethod === 'cod'
+                ? 'No advance payment required. Our team may confirm your delivery address via phone/WhatsApp before dispatch.'
+                : 'After clicking "Place Order", you will be securely redirected to PhonePe\u2019s hosted payment page to complete your transaction.'}
             </p>
           </div>
 
@@ -724,7 +818,7 @@ export const CheckoutPage: React.FC = () => {
               {items.map((item) => (
                 <div key={item.key} className="py-3 flex items-center gap-3">
                   <img
-                    src={item.images?.[0]?.src || '/placeholder-furniture.png'}
+                    src={item.images?.[0]?.src || '/assets/aistudio/novatic-emblem.png'}
                     alt={decodeHtml(item.name)}
                     className="w-12 h-12 object-contain rounded-xl bg-[#FAF9F6] border border-[#ECE7DE] p-1 flex-shrink-0"
                   />
@@ -834,8 +928,17 @@ export const CheckoutPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Lock className="w-4 h-4" />
-                  <span>Pay with PhonePe &bull; {formatPrice(subtotalMinor, currencyMinorUnit, currencySymbol)}</span>
+                  {paymentMethod === 'cod' ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Place COD Order &bull; {formatPrice(subtotalMinor, currencyMinorUnit, currencySymbol)}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-4 h-4" />
+                      <span>Pay with PhonePe &bull; {formatPrice(subtotalMinor, currencyMinorUnit, currencySymbol)}</span>
+                    </>
+                  )}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

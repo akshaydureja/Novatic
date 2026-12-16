@@ -15,7 +15,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const [addedAnimation, setAddedAnimation] = useState(false);
 
   const title = decodeHtml(product.name);
-  const mainImage = product.images?.[0]?.src || '/placeholder-furniture.png';
+  const mainImage = product.images?.[0]?.src || '/assets/aistudio/novatic-emblem.png';
   const categoryName = product.categories?.[0]?.name ? decodeHtml(product.categories[0].name) : '';
   const productUrl = getProductUrl(product);
 
@@ -63,7 +63,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         setTimeout(() => setAddedAnimation(false), 1200);
       })
       .catch((err) => {
-        console.error('Add to cart error:', err);
+        console.warn('Add to cart error:', err);
       });
   };
 

@@ -141,7 +141,7 @@ export const ProductDetailPage: React.FC = () => {
             .catch((e) => console.warn('Could not fetch related products', e));
         }
       } catch (err) {
-        console.error('Error loading product details:', err);
+        console.warn('Error loading product details:', err);
         if (isMounted) {
           setError(err instanceof Error ? err.message : 'Product could not be loaded.');
         }
@@ -224,7 +224,7 @@ export const ProductDetailPage: React.FC = () => {
   const title = decodeHtml(product.name);
   const primaryCategory = product.categories?.[0];
   const images = product.images && product.images.length > 0 ? product.images : [];
-  const currentImage = images[selectedImageIndex]?.src || '/placeholder-furniture.png';
+  const currentImage = images[selectedImageIndex]?.src || '/assets/aistudio/novatic-emblem.png';
 
   // Dynamic pricing based on matched variation
   const activePrices =

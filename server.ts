@@ -26,23 +26,56 @@ app.use(express.urlencoded({ extended: true }));
  * 5. Transparently forwards query parameters and request bodies.
  */
 
-async function fetchFreshCartSession(cartToken?: string): Promise<{ nonce: string | null; cartToken: string | null }> {
+let storeApiUnavailableUntil = 0;
+const STORE_API_RETRY_MS = 60 * 1000;
+
+function sendStoreApiUnavailable(res: Response, message = 'WooCommerce Store API is temporarily unavailable') {
+  res.setHeader(
+    'Access-Control-Expose-Headers',
+    'Cart-Token, Nonce, X-WP-Total, X-WP-TotalPages, X-Store-Api-Unavailable'
+  );
+  res.setHeader('X-Store-Api-Unavailable', 'true');
+  res.setHeader('Content-Type', 'application/json');
+  return res.status(200).json({
+    code: 'rest_no_route',
+    fallback: true,
+    message,
+  });
+}
+
+async function fetchFreshCartSession(cartToken?: string): Promise<{ nonce: string | null; cartToken: string | null; unavailable?: boolean }> {
+  if (Date.now() < storeApiUnavailableUntil) {
+    return { nonce: null, cartToken: null, unavailable: true };
+  }
+
   try {
     const h: Record<string, string> = { 'Accept': 'application/json' };
     if (cartToken) {
       h['Cart-Token'] = cartToken;
     }
     const r = await fetch(`${WOOCOMMERCE_STORE_BASE}/cart`, { headers: h });
+    if (r.status === 404) {
+      const body = await r.text().catch(() => '');
+      if (body.includes('rest_no_route')) {
+        storeApiUnavailableUntil = Date.now() + STORE_API_RETRY_MS;
+        return { nonce: null, cartToken: null, unavailable: true };
+      }
+    }
     const n = r.headers.get('nonce') || r.headers.get('Nonce');
     const ct = r.headers.get('cart-token') || r.headers.get('Cart-Token');
     return { nonce: n, cartToken: ct };
   } catch (err) {
-    console.error('Failed to fetch fresh session from Store API /cart:', err);
-    return { nonce: null, cartToken: null };
+    console.warn('Could not reach Store API /cart for session:', err instanceof Error ? err.message : err);
+    storeApiUnavailableUntil = Date.now() + STORE_API_RETRY_MS;
+    return { nonce: null, cartToken: null, unavailable: true };
   }
 }
 
 app.all('/api/wc/*', async (req: Request, res: Response) => {
+  if (Date.now() < storeApiUnavailableUntil) {
+    return sendStoreApiUnavailable(res);
+  }
+
   const subPath = req.url.replace(/^\/api\/wc/, '');
   const targetUrl = `${WOOCOMMERCE_STORE_BASE}${subPath}`;
 
@@ -66,6 +99,9 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
   // fetch one proactively using the client's Cart-Token if available.
   if (isMutating && !forwardHeaders['Nonce']) {
     const session = await fetchFreshCartSession(forwardHeaders['Cart-Token']);
+    if (session.unavailable) {
+      return sendStoreApiUnavailable(res);
+    }
     if (session.nonce) {
       forwardHeaders['Nonce'] = session.nonce;
     }
@@ -103,6 +139,9 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
       ) {
         console.warn('Upstream rejected nonce on mutating request. Refreshing session and retrying...');
         const session = await fetchFreshCartSession(forwardHeaders['Cart-Token']);
+        if (session.unavailable) {
+          return sendStoreApiUnavailable(res);
+        }
         if (session.nonce) {
           forwardHeaders['Nonce'] = session.nonce;
         }
@@ -111,6 +150,15 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
         }
         upstreamRes = await fetch(targetUrl, makeFetchOptions());
       }
+    }
+
+    const bodyText = await upstreamRes.text();
+
+    // If upstream WordPress reports wc/store/v1 route missing (rest_no_route),
+    // cache briefly and signal client to use verified catalog/cart fallback cleanly without 404 console errors.
+    if (upstreamRes.status === 404 && bodyText.includes('rest_no_route')) {
+      storeApiUnavailableUntil = Date.now() + STORE_API_RETRY_MS;
+      return sendStoreApiUnavailable(res);
     }
 
     // Forward crucial session headers and expose them to browser JS
@@ -134,22 +182,19 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
 
     res.setHeader(
       'Access-Control-Expose-Headers',
-      'Cart-Token, Nonce, X-WP-Total, X-WP-TotalPages'
+      'Cart-Token, Nonce, X-WP-Total, X-WP-TotalPages, X-Store-Api-Unavailable'
     );
 
     res.status(upstreamRes.status);
     const contentType = upstreamRes.headers.get('content-type') || 'application/json';
     res.setHeader('Content-Type', contentType);
 
-    const bodyText = await upstreamRes.text();
     res.send(bodyText);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.error('WooCommerce Store API proxy error:', err);
-    res.status(502).json({
-      code: 'proxy_error',
-      message: `Failed to proxy Store API request: ${msg}`,
-    });
+    console.warn('WooCommerce Store API proxy fallback:', msg);
+    storeApiUnavailableUntil = Date.now() + STORE_API_RETRY_MS;
+    return sendStoreApiUnavailable(res, `Failed to reach upstream Store API: ${msg}`);
   }
 });
 

@@ -56,7 +56,7 @@ const CATEGORY_META: Record<
   93: {
     badge: 'Space Saver',
     subtitle: 'Dust-proof portable closets & wardrobes',
-    fallbackImage: 'https://novaticfurniture.com/wp-content/uploads/2024/09/Wardrobe-1.jpg',
+    fallbackImage: 'https://novaticfurniture.com/wp-content/uploads/2025/07/al-1st.jpg',
   },
   80: {
     badge: 'Apartment Fit',
@@ -147,7 +147,7 @@ export const HomePage: React.FC<HomePageProps> = ({ categories, onCategoriesLoad
           }
         }
       } catch (err) {
-        console.error('Failed to load homepage data', err);
+        console.warn('Failed to load homepage data', err);
       } finally {
         if (isMounted) setLoading(false);
       }
