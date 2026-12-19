@@ -134,9 +134,11 @@ function injectSeoIntoTemplate($html, $opts) {
         $html = str_ireplace('</head>', "    " . $ldTag . "\n  </head>", $html);
     }
 
+    $brandedShell = '<div style="min-height:100vh;background:#FAF9F6;color:#242424;font-family:\'Plus Jakarta Sans\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif"><div style="background:#2D2A26;height:28px"></div><header style="height:72px;background:#FAF9F6;border-bottom:1px solid #E7E2D8;display:flex;align-items:center"><div style="max-width:1280px;width:100%;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between"><img src="/assets/aistudio/novatic-brand-logo.png" alt="Novatic Furniture" style="height:44px;width:auto;object-fit:contain" /></div></header><div style="max-width:1280px;margin:24px auto;padding:0 24px"><div style="height:210px;border-radius:24px;background:#EFECE6;opacity:0.75"></div></div></div>';
+
     if ($bodyHtml !== '') {
-        // Inject readable semantic HTML inside <div id="root">...</div>; React replaces it smoothly on mount
-        $html = preg_replace('/<div\s+id="root"\s*>.*?<\/div>/is', '<div id="root">' . $bodyHtml . '</div>', $html, 1);
+        // Show clean branded header shell during JS boot while keeping semantic HTML crawlable in <noscript>
+        $html = preg_replace('/<div\s+id="root"\s*>.*?<\/div>/is', '<div id="root">' . $brandedShell . '<noscript>' . $bodyHtml . '</noscript></div>', $html, 1);
     }
 
     return $html;

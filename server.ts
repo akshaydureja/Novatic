@@ -1,6 +1,7 @@
 process.env.DISABLE_HMR = 'true';
 
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -199,11 +200,13 @@ app.all('/api/wc/*', async (req: Request, res: Response) => {
 });
 
 async function startServer() {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const distPath = path.resolve(__dirname, 'dist');
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.NODE_ENV !== 'development' && fs.existsSync(path.join(distPath, 'index.html')));
   const httpServer = http.createServer(app);
 
   if (isProduction) {
-    const distPath = path.resolve(__dirname, 'dist');
     const prerenderDir = path.join(distPath, '_prerender');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
