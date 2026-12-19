@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Flame,
   Clock,
-  ShieldCheck,
-  Truck,
-  RotateCcw,
   ChevronRight,
   ChevronLeft,
   Sparkles,
@@ -13,7 +10,6 @@ import {
   ShoppingBag,
   Eye,
   Check,
-  TrendingUp,
   Tag,
   ArrowRight,
 } from 'lucide-react';
@@ -141,7 +137,6 @@ const CURATED_FALLBACK_DEALS: SpotlightFeaturedItem[] = [
 
 export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [], onQuickView }) => {
   const { addItem, openCart } = useCart();
-  const [activeTab, setActiveTab] = useState<'deals' | 'latest' | 'under999'>('deals');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [addingId, setAddingId] = useState<number | null>(null);
@@ -177,30 +172,17 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
       return CURATED_FALLBACK_DEALS;
     }
 
-    let filtered: Product[] = [];
-    if (activeTab === 'under999') {
-      filtered = products.filter((p) => Number(p.prices.price) <= 99900);
-    } else if (activeTab === 'latest') {
-      filtered = [...products].slice(0, 6);
-    } else {
-      // Top deals by discount
-      filtered = [...products].sort((a, b) => {
-        const discA = Number(a.prices.regular_price || a.prices.price) - Number(a.prices.price);
-        const discB = Number(b.prices.regular_price || b.prices.price) - Number(b.prices.price);
-        return discB - discA;
-      });
-    }
+    // Top deals by discount
+    const sorted = [...products].sort((a, b) => {
+      const discA = Number(a.prices.regular_price || a.prices.price) - Number(a.prices.price);
+      const discB = Number(b.prices.regular_price || b.prices.price) - Number(b.prices.price);
+      return discB - discA;
+    });
 
-    if (filtered.length === 0) {
-      filtered = products;
-    }
-
-    return filtered.slice(0, 6).map((prod, idx) => {
+    return sorted.slice(0, 6).map((prod, idx) => {
       const discount = getDiscountPercentage(prod.prices.regular_price, prod.prices.price);
       let badge = discount > 0 ? `Save ${discount}% OFF` : 'Special Deal';
-      if (idx === 0 && activeTab === 'deals') badge = `Top Flash Deal • ${discount}% OFF`;
-      if (idx === 0 && activeTab === 'latest') badge = 'New Launch Arrival';
-      if (activeTab === 'under999') badge = 'Under ₹999 Steal';
+      if (idx === 0) badge = discount > 0 ? `Top Deal • ${discount}% OFF` : 'Top Flash Deal';
 
       const badgeColor =
         idx % 3 === 0
@@ -222,17 +204,12 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
         currencyMinorUnit: prod.prices.currency_minor_unit || 2,
         rating: prod.average_rating && Number(prod.average_rating) > 0 ? prod.average_rating : '4.8',
         reviewCount: prod.review_count || 42 + (idx * 17),
-        stockText: idx % 2 === 0 ? 'Only 3 left at this price' : 'Free Pan-India Delivery',
+        stockText: idx % 2 === 0 ? 'Only 3 left' : 'Free Delivery',
         categoryName: prod.categories?.[0]?.name ? decodeHtml(prod.categories[0].name) : 'Storage Furniture',
         rawProduct: prod,
       };
     });
-  }, [products, activeTab]);
-
-  // Reset index when tab changes
-  useEffect(() => {
-    setCurrentIndex(0);
-  }, [activeTab]);
+  }, [products]);
 
   // Auto advance carousel every 4.5 seconds if not hovered
   useEffect(() => {
@@ -352,31 +329,31 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
   ];
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-2">
-      {/* 1. DYNAMIC CATCHY SPECIAL ONLINE OFFER BANNER WITH INTERACTIVE PRODUCT SLIDER */}
+    <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 pb-2">
+      {/* 1. COMPACT SPECIAL ONLINE OFFER BANNER WITH INTERACTIVE PRODUCT SLIDER */}
       <div
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#201D1A] via-[#2A2520] to-[#161412] text-white shadow-2xl border border-[#443E37] p-5 sm:p-7 mb-6"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#201D1A] via-[#2A2520] to-[#161412] text-white shadow-2xl border border-[#443E37] p-3.5 sm:p-6 mb-5 sm:mb-6"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Ambient atmospheric glows */}
-        <div className="absolute -top-20 -right-20 w-80 h-80 bg-[#DE6B35]/25 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#C85A17]/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#DE6B35]/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-[#C85A17]/20 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-8 items-center">
           
-          {/* LEFT COLUMN: Punchy Offer Copy + Digital Countdown + Micro Trust Strips */}
-          <div className="lg:col-span-6 space-y-4">
+          {/* LEFT COLUMN: Compact Badge + Title + Digital Countdown */}
+          <div className="lg:col-span-5 space-y-2.5 sm:space-y-4">
             
             {/* Top Badges Row */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-gradient-to-r from-[#DE6B35] to-[#C85A17] text-white shadow-md animate-pulse">
-                <Flame className="w-3.5 h-3.5 fill-current" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider bg-gradient-to-r from-[#DE6B35] to-[#C85A17] text-white shadow-md">
+                <Flame className="w-3 h-3 fill-current" />
                 Special Online Offer
               </span>
 
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 backdrop-blur-xs text-[#E5DFD3] border border-white/15">
-                <Tag className="w-3 h-3 text-[#E68A5C]" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/10 backdrop-blur-xs text-[#E5DFD3] border border-white/15">
+                <Tag className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#E68A5C]" />
                 Up to 55% Off Direct
               </span>
 
@@ -387,55 +364,51 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
             </div>
 
             {/* Main Headline */}
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white font-serif leading-tight">
-                Organised Home is Sweet Home.
-              </h1>
-              <p className="text-xs sm:text-sm text-[#D6D0C7] mt-1.5 leading-relaxed max-w-xl">
-                Heavy-duty rust-proof organizer racks, kitchen trolleys &amp; foldable wardrobes engineered for modern Indian living spaces. Factory direct rates with free shipping.
-              </p>
-            </div>
+            <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white font-serif leading-[1.15]">
+              Organised Home is Sweet Home.
+            </h1>
 
             {/* HIGH-IMPACT DIGITAL COUNTDOWN CLOCK BOXES */}
-            <div className="pt-1">
-              <div className="flex items-center gap-2 text-xs text-[#E5DFD3] mb-1.5 font-semibold">
-                <Clock className="w-3.5 h-3.5 text-[#E68A5C] animate-spin" style={{ animationDuration: '6s' }} />
-                <span>Flash Deal Window Ends Soon:</span>
+            <div className="flex flex-wrap sm:block items-center justify-between gap-2 pt-0.5">
+              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-[#E5DFD3] sm:mb-2 font-semibold">
+                <Clock className="w-3.5 h-3.5 text-[#E68A5C] animate-spin shrink-0" style={{ animationDuration: '6s' }} />
+                <span className="sm:hidden">Ends Soon:</span>
+                <span className="hidden sm:inline">Flash Deal Window Ends Soon:</span>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
                 {/* Hours Box */}
                 <div className="flex flex-col items-center">
-                  <div className="w-13 h-12 sm:w-15 sm:h-13 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
-                    <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-wider tabular-nums">
+                  <div className="w-10 h-9 sm:w-14 sm:h-12 rounded-lg sm:rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
+                    <span className="font-mono text-base sm:text-2xl font-black text-white tracking-wider tabular-nums">
                       {padZero(timeLeft.hours)}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#A8A29E] uppercase tracking-wider font-bold mt-1">Hours</span>
+                  <span className="text-[9px] sm:text-[10px] text-[#A8A29E] uppercase tracking-wider font-bold mt-0.5">Hrs</span>
                 </div>
 
-                <span className="text-xl font-bold text-[#E68A5C] pb-4">:</span>
+                <span className="text-base sm:text-xl font-bold text-[#E68A5C] pb-3 sm:pb-4">:</span>
 
                 {/* Minutes Box */}
                 <div className="flex flex-col items-center">
-                  <div className="w-13 h-12 sm:w-15 sm:h-13 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
-                    <span className="font-mono text-xl sm:text-2xl font-black text-white tracking-wider tabular-nums">
+                  <div className="w-10 h-9 sm:w-14 sm:h-12 rounded-lg sm:rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
+                    <span className="font-mono text-base sm:text-2xl font-black text-white tracking-wider tabular-nums">
                       {padZero(timeLeft.minutes)}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#A8A29E] uppercase tracking-wider font-bold mt-1">Minutes</span>
+                  <span className="text-[9px] sm:text-[10px] text-[#A8A29E] uppercase tracking-wider font-bold mt-0.5">Min</span>
                 </div>
 
-                <span className="text-xl font-bold text-[#E68A5C] pb-4">:</span>
+                <span className="text-base sm:text-xl font-bold text-[#E68A5C] pb-3 sm:pb-4">:</span>
 
                 {/* Seconds Box */}
                 <div className="flex flex-col items-center">
-                  <div className="w-13 h-12 sm:w-15 sm:h-13 rounded-xl bg-[#DE6B35]/25 border border-[#DE6B35]/50 flex items-center justify-center shadow-inner">
-                    <span className="font-mono text-xl sm:text-2xl font-black text-[#FFAB7D] tracking-wider tabular-nums">
+                  <div className="w-10 h-9 sm:w-14 sm:h-12 rounded-lg sm:rounded-xl bg-[#DE6B35]/25 border border-[#DE6B35]/50 flex items-center justify-center shadow-inner">
+                    <span className="font-mono text-base sm:text-2xl font-black text-[#FFAB7D] tracking-wider tabular-nums">
                       {padZero(timeLeft.seconds)}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#E68A5C] uppercase tracking-wider font-bold mt-1">Seconds</span>
+                  <span className="text-[9px] sm:text-[10px] text-[#E68A5C] uppercase tracking-wider font-bold mt-0.5">Sec</span>
                 </div>
 
                 <div className="hidden sm:block pl-3 text-xs text-[#D6D0C7] border-l border-white/15">
@@ -445,73 +418,15 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
               </div>
             </div>
 
-            {/* Interactive Deal Mode Tabs */}
-            <div className="pt-2 flex items-center gap-1.5 sm:gap-2">
-              <span className="text-[11px] font-bold text-[#A8A29E] uppercase tracking-wider mr-1 hidden sm:inline">
-                Show:
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveTab('deals')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'deals'
-                    ? 'bg-[#DE6B35] text-white shadow-md'
-                    : 'bg-white/10 text-[#D6D0C7] hover:bg-white/20'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5" />
-                <span>Top Flash Deals</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('latest')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'latest'
-                    ? 'bg-[#16A34A] text-white shadow-md'
-                    : 'bg-white/10 text-[#D6D0C7] hover:bg-white/20'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Latest Arrivals</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('under999')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'under999'
-                    ? 'bg-[#C85A17] text-white shadow-md'
-                    : 'bg-white/10 text-[#D6D0C7] hover:bg-white/20'
-                }`}
-              >
-                <span>Under ₹999</span>
-              </button>
-            </div>
-
-            {/* Micro Guarantees */}
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-[#A8A29E]">
-              <span className="flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-[#E68A5C]" />
-                <span>Free Pan-India Delivery</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#E68A5C]" />
-                <span>Rust-Proof Steel</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-[#E68A5C]" />
-                <span>7-Day Replacement</span>
-              </span>
-            </div>
-
           </div>
 
-          {/* RIGHT COLUMN: CATCHY INTERACTIVE PRODUCT SLIDER / HERO SHOWCASE */}
-          <div className="lg:col-span-6 relative">
+          {/* RIGHT COLUMN: SPOTLIGHT DEAL PRODUCT SLIDER */}
+          <div className="lg:col-span-7 relative">
             {/* Header controls for product slider */}
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+            <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#DE6B35] animate-ping" />
-                <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-white">
                   Spotlight Deal ({currentIndex + 1} of {spotlightItems.length})
                 </span>
               </div>
@@ -521,7 +436,7 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer"
                   aria-label="Previous deal"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -529,7 +444,7 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer"
                   aria-label="Next deal"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -539,14 +454,14 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
 
             {/* ACTIVE PRODUCT CARD WITH PHOTO, PRICE, AND INSTANT ACTIONS */}
             {currentItem && (
-              <div className="bg-gradient-to-b from-[#2E2924] to-[#25211D] rounded-2xl border border-white/15 p-4 sm:p-5 shadow-xl transition-all duration-300">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div className="bg-gradient-to-b from-[#2E2924] to-[#25211D] rounded-2xl border border-white/15 p-3 sm:p-5 shadow-xl transition-all duration-300">
+                <div className="grid grid-cols-12 gap-3 sm:gap-4 items-center">
                   
                   {/* Product Visual Container with Hover Zoom */}
-                  <div className="sm:col-span-5 relative aspect-square sm:aspect-auto sm:h-48 rounded-xl bg-[#FAF9F6] p-3 flex items-center justify-center overflow-hidden border border-white/20 group">
+                  <div className="col-span-4 sm:col-span-5 relative h-28 sm:h-48 rounded-xl bg-[#FAF9F6] p-2 sm:p-3 flex items-center justify-center overflow-hidden border border-white/20 group">
                     {/* Deal Badge */}
                     <span
-                      className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight shadow-md z-10 ${currentItem.badgeColor}`}
+                      className={`absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full text-[8px] sm:text-[10px] font-black uppercase tracking-tight shadow-md z-10 leading-none max-w-[calc(100%-0.75rem)] truncate ${currentItem.badgeColor}`}
                     >
                       {currentItem.badge}
                     </span>
@@ -562,24 +477,24 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
                       <button
                         type="button"
                         onClick={() => onQuickView(currentItem.rawProduct!)}
-                        className="absolute bottom-2 right-2 p-1.5 rounded-lg bg-black/70 hover:bg-black text-white text-[10px] font-bold backdrop-blur-xs flex items-center gap-1 shadow-md transition-all active:scale-95 cursor-pointer opacity-90 hover:opacity-100"
+                        className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 p-1 sm:p-1.5 rounded-lg bg-black/70 hover:bg-black text-white text-[10px] font-bold backdrop-blur-xs flex items-center gap-1 shadow-md transition-all active:scale-95 cursor-pointer opacity-90 hover:opacity-100"
                         title="Quick View"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         <span className="hidden sm:inline">Preview</span>
                       </button>
                     )}
                   </div>
 
                   {/* Product Information & CTAs */}
-                  <div className="sm:col-span-7 space-y-2.5 flex flex-col justify-between">
+                  <div className="col-span-8 sm:col-span-7 space-y-1.5 sm:space-y-2.5 flex flex-col justify-between min-w-0">
                     <div>
                       {/* Category & Stock urgency */}
-                      <div className="flex items-center justify-between text-[11px] text-[#A8A29E] gap-2">
-                        <span className="uppercase font-bold tracking-wider text-[#E68A5C]">
+                      <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-[#A8A29E] gap-2">
+                        <span className="uppercase font-bold tracking-wider text-[#E68A5C] truncate">
                           {currentItem.categoryName}
                         </span>
-                        <span className="font-semibold text-emerald-400 flex items-center gap-1">
+                        <span className="font-semibold text-emerald-400 flex items-center gap-0.5 shrink-0">
                           <Check className="w-3 h-3" />
                           {currentItem.stockText}
                         </span>
@@ -588,54 +503,52 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
                       {/* Product Title */}
                       <Link
                         to={currentItem.rawProduct ? getProductUrl(currentItem.rawProduct) : `/product/${currentItem.slug}`}
-                        className="block mt-1 text-sm sm:text-base font-bold text-white hover:text-[#E68A5C] transition-colors line-clamp-2 leading-snug"
+                        className="block mt-0.5 sm:mt-1 text-xs sm:text-base font-bold text-white hover:text-[#E68A5C] transition-colors line-clamp-2 leading-snug"
                       >
                         {currentItem.name}
                       </Link>
 
                       {/* Rating */}
-                      <div className="flex items-center gap-1.5 mt-1.5 text-xs text-[#D6D0C7]">
-                        <div className="flex items-center text-amber-400">
-                          <Star className="w-3.5 h-3.5 fill-current" />
-                        </div>
+                      <div className="flex items-center gap-1 mt-1 text-[11px] sm:text-xs text-[#D6D0C7]">
+                        <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 fill-current" />
                         <span className="font-bold text-white">{currentItem.rating}</span>
-                        <span className="text-[#A8A29E]">({currentItem.reviewCount} customer reviews)</span>
+                        <span className="text-[#A8A29E]">({currentItem.reviewCount})</span>
                       </div>
 
                       {/* Price Display */}
-                      <div className="flex items-baseline gap-2.5 mt-2">
-                        <span className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight tabular-nums">
+                      <div className="flex items-baseline gap-2 mt-1 sm:mt-2 flex-wrap">
+                        <span className="text-base sm:text-2xl font-black text-white font-mono tracking-tight tabular-nums">
                           {formatPrice(currentItem.price, currentItem.currencyMinorUnit, currentItem.currencySymbol)}
                         </span>
                         {currentItem.regularPrice && (
-                          <span className="text-xs sm:text-sm text-[#A8A29E] line-through font-mono tabular-nums">
+                          <span className="text-[11px] sm:text-sm text-[#A8A29E] line-through font-mono tabular-nums">
                             {formatPrice(currentItem.regularPrice, currentItem.currencyMinorUnit, currentItem.currencySymbol)}
                           </span>
                         )}
-                        <span className="text-[11px] font-black text-[#4ADE80] uppercase tracking-tight bg-[#16A34A]/20 px-2 py-0.5 rounded-full">
+                        <span className="hidden sm:inline text-[11px] font-black text-[#4ADE80] uppercase tracking-tight bg-[#16A34A]/20 px-2 py-0.5 rounded-full">
                           Special Rate
                         </span>
                       </div>
                     </div>
 
                     {/* Instant Shoppable Actions */}
-                    <div className="pt-2 flex items-center gap-2">
+                    <div className="pt-1 sm:pt-2 flex items-center gap-1.5 sm:gap-2">
                       <button
                         type="button"
                         onClick={() => handleAddToCart(currentItem)}
                         disabled={addingId === currentItem.id}
-                        className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#DE6B35] to-[#C85A17] hover:from-[#C85A17] hover:to-[#B34B0F] active:scale-95 text-white text-xs font-extrabold shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="flex-1 py-2 sm:py-2.5 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-[#DE6B35] to-[#C85A17] hover:from-[#C85A17] hover:to-[#B34B0F] active:scale-95 text-white text-[11px] sm:text-xs font-extrabold shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         {addedId === currentItem.id ? (
                           <>
-                            <Check className="w-4 h-4 text-white" />
-                            <span>Added to Bag!</span>
+                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+                            <span>Added!</span>
                           </>
                         ) : addingId === currentItem.id ? (
                           <span>Adding...</span>
                         ) : (
                           <>
-                            <ShoppingBag className="w-4 h-4" />
+                            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             <span>Add to Cart</span>
                           </>
                         )}
@@ -643,7 +556,7 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
 
                       <Link
                         to={currentItem.rawProduct ? getProductUrl(currentItem.rawProduct) : `/product/${currentItem.slug}`}
-                        className="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold transition-all flex items-center gap-1 border border-white/15"
+                        className="py-2 sm:py-2.5 px-2.5 sm:px-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-[11px] sm:text-xs font-bold transition-all flex items-center gap-0.5 border border-white/15 shrink-0"
                       >
                         <span>Details</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -654,19 +567,18 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
 
                 </div>
 
-                {/* SLIDE INDICATOR PILLS & QUICK THUMBNAILS STRIP */}
-                <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between">
-                  {/* Clickable thumbnail indicators */}
+                {/* SLIDE INDICATOR PILLS & VIEW ALL LINK */}
+                <div className="mt-2.5 sm:mt-3.5 pt-2 sm:pt-3 border-t border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     {spotlightItems.map((item, idx) => (
                       <button
                         key={`${item.id}-${idx}`}
                         type="button"
                         onClick={() => setCurrentIndex(idx)}
-                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                        className={`h-1.5 sm:h-2 rounded-full transition-all cursor-pointer ${
                           idx === currentIndex
-                            ? 'w-6 bg-[#DE6B35]'
-                            : 'w-2 bg-white/30 hover:bg-white/50'
+                            ? 'w-5 sm:w-6 bg-[#DE6B35]'
+                            : 'w-1.5 sm:w-2 bg-white/30 hover:bg-white/50'
                         }`}
                         aria-label={`Go to deal slide ${idx + 1}`}
                       />
@@ -675,9 +587,9 @@ export const HomeTopSpotlight: React.FC<HomeTopSpotlightProps> = ({ products = [
 
                   <Link
                     to="/shop"
-                    className="text-[11px] font-bold text-[#E68A5C] hover:text-white transition-colors inline-flex items-center gap-1"
+                    className="text-[10px] sm:text-[11px] font-bold text-[#E68A5C] hover:text-white transition-colors inline-flex items-center gap-1"
                   >
-                    <span>View All Catalog Deals</span>
+                    <span>View All Deals</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
